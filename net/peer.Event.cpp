@@ -121,7 +121,7 @@ void CPeer::OnReceiveMessage(QNetworkDatagram pDatagram)
             datetime TimePong = fromTimeStamp(Time);
             if (m_miniPing > m_latence)
             {
-                m_decalage = duration_cast<milliseconds> (curr_time - m_latence - TimePong);
+                m_trajectory.setClockOffset(duration_cast<milliseconds> (curr_time - m_latence - TimePong));
                 m_miniPing = m_latence;
             }
             if (!m_onLine)
@@ -164,25 +164,29 @@ void CPeer::OnReceiveMessage(QNetworkDatagram pDatagram)
                     m_log.log("Peer [" + m_callSign + "] : Bad AirData datagram dropped",Qt::magenta,LEVEL_NORMAL);
                     return;
                 }
-                m_oldData=m_data;
-                m_data.fromAirData(ReceivedData);
-                m_data.TimeStamp += m_decalage;
-                if (m_data.TimeStamp<= m_oldData.TimeStamp)
+                CAircraftState NewData = m_data;
+                NewData.fromAirData(ReceivedData);
+                const CTrajectory::Result Res = m_trajectory.addPoint(NewData.TimeStamp, trajectoryPoint(NewData), steady_clock::now());
+                if (Res == CTrajectory::Result::LATE)
                 {
 #ifdef FFS_DEBUG
                     m_log.log("Peer [" + m_callSign + "] : UDP Datagram dropped because too late" +
-                                " Shift mSec=" + QString::number(m_decalage.count()) +
-                               " OldTime = " + QString::number(toTimeStamp(m_oldData.TimeStamp)) +
-                               " NewTime = " + QString::number(toTimeStamp(m_data.TimeStamp))
+                                " Shift mSec=" + QString::number(m_trajectory.clockOffset().count()) +
+                               " OldTime = " + QString::number(toTimeStamp(m_data.TimeStamp)) +
+                               " NewTime = " + QString::number(toTimeStamp(NewData.TimeStamp + m_trajectory.clockOffset()))
                                ,Qt::darkBlue,LEVEL_NORMAL);
 #endif
                 }
                 else
                 {
+                    m_oldData = m_data;
+                    m_data = NewData;
+                    m_data.TimeStamp = m_trajectory.lastPointTime();
+                    // clock of the peer changed : offset measured again at the next PONG
+                    if (Res == CTrajectory::Result::RESTARTED) m_miniPing = milliseconds(1000);
                     if (m_spawned==4) m_spawned++;
                     m_refreshRate = curr_time - m_lastData;
                     m_lastData = curr_time;
-                    m_remoteRefreshRate = m_data.TimeStamp - m_oldData.TimeStamp;
                     m_distance = distance(m_data.Latitude,m_data.Longitude,m_sendData.latitude(),m_sendData.longitude(), 'N');
 #ifdef FFS_DEBUG
                     if ((CounterIn - m_counter_In) > 1) m_log.log("Peer [" + m_callSign + "] : UDP Datagram missing quantity = " + QString::number(CounterIn - m_counter_In - 1),Qt::darkBlue,LEVEL_NORMAL);
@@ -236,13 +240,12 @@ void CPeer::OnHeartBeat()
 
 ///
 /// \brief CPeer::OnSimEventFrame
-/// \param pFrameRate
 ///
-void CPeer::OnSimEventFrame(float pFrameRate, float)
+void CPeer::OnSimEventFrame(float, float)
 {
     if ((m_spawned >=6)&& (!m_disableCalculation))
     {
-        updateAI(Now(),pFrameRate);
+        updateAI();
     }
 }
 
