@@ -11,6 +11,7 @@ qt_add_executable(tst_core
     ${PROJECT_SOURCE_DIR}/tools/datetime.cpp ${PROJECT_SOURCE_DIR}/tools/datetime.h
     ${PROJECT_SOURCE_DIR}/sim/aircraftstate.cpp ${PROJECT_SOURCE_DIR}/sim/aircraftstate.h
     ${PROJECT_SOURCE_DIR}/sim/fgdatagram.cpp ${PROJECT_SOURCE_DIR}/sim/fgdatagram.h
+    ${PROJECT_SOURCE_DIR}/net/trajectory.cpp ${PROJECT_SOURCE_DIR}/net/trajectory.h
     ${PROJECT_SOURCE_DIR}/net/upnpclient.cpp ${PROJECT_SOURCE_DIR}/net/upnpclient.h
     ${PROJECT_SOURCE_DIR}/web/caddrrequest.cpp ${PROJECT_SOURCE_DIR}/web/caddrrequest.h
     ${PROJECT_SOURCE_DIR}/web/updateinfo.cpp ${PROJECT_SOURCE_DIR}/web/updateinfo.h

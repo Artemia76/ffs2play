@@ -38,6 +38,7 @@
 #include <openssl/x509.h>
 
 #include "ffs2play.qpb.h"
+#include "net/trajectory.h"
 #include "net/upnpclient.h"
 #include "web/caddrrequest.h"
 #include "tools/crypto.h"
@@ -95,6 +96,14 @@ private slots:
     void fgDatagramProperties();
     void fgDatagramVelocity();
     void fgDatagramAirDataRoundTrip();
+
+    // Displayed trajectory of a peer (net/trajectory)
+    void trajectorySmooth_data();
+    void trajectorySmooth();
+    void trajectoryLateDatagram();
+    void trajectoryClockChange();
+    void trajectoryAngles();
+    void trajectoryStale();
 
     // ATC type / model of MSFS (tools/atcname)
     void atcName_data();
@@ -1203,6 +1212,157 @@ void TestCore::pluginPackageRejected()
     QVERIFY(!PluginPackage::install(Wrong, Plugins, Error));
     QVERIFY(!PluginPackage::install(Dir.path() + "/missing.zip", Plugins, Error));
     QCOMPARE(readAll(Plugins + "/xffs2play/64/lin.xpl"), QByteArray("old"));
+}
+
+namespace
+{
+    using steady = CTrajectory::monotonic;
+    steady at(double pMs) { return steady(duration_cast<steady::duration>(duration<double, std::milli>(pMs))); }
+    datetime wall(double pMs) { return datetime(milliseconds(1700000000000LL + std::llround(pMs))); }
+}
+
+void TestCore::trajectorySmooth_data()
+{
+    QTest::addColumn<double>("Fps");
+    QTest::addColumn<double>("SlowFps");
+    QTest::addColumn<double>("Freeze");
+    QTest::addColumn<double>("Jitter");
+    QTest::addColumn<double>("ClockStep");
+    QTest::addColumn<double>("MaxError");
+
+    QTest::newRow("60 fps") << 60.0 << 60.0 << 0.0 << 0.0 << 0.0 << 1.0;
+    QTest::newRow("144 fps") << 144.0 << 144.0 << 0.0 << 0.0 << 0.0 << 1.0;
+    QTest::newRow("25 to 60 fps") << 60.0 << 25.0 << 0.0 << 0.0 << 0.0 << 1.0;
+    QTest::newRow("freeze of 500 ms") << 60.0 << 60.0 << 500.0 << 0.0 << 0.0 << 1.0;
+    QTest::newRow("jitter of 16 ms") << 60.0 << 60.0 << 0.0 << 16.0 << 0.0 << 5.0;
+    // 120 m/s : 100 ms of clock error are 12 m, reached without jump
+    QTest::newRow("clock +100 ms") << 60.0 << 60.0 << 0.0 << 0.0 << 100.0 << 13.0;
+    QTest::newRow("clock -100 ms") << 60.0 << 60.0 << 0.0 << 0.0 << -100.0 << 13.0;
+}
+
+///
+/// \brief Aircraft at 120 m/s : a datagram every 200 ms, received 40 ms later
+///
+void TestCore::trajectorySmooth()
+{
+    QFETCH(double, Fps);
+    QFETCH(double, SlowFps);
+    QFETCH(double, Freeze);
+    QFETCH(double, Jitter);
+    QFETCH(double, ClockStep);
+    QFETCH(double, MaxError);
+    const double Latency = 40, Speed = 0.12, MetresPerDegree = 111120;
+    const double SenderClock = -3600000;      // clock of the sender one hour late
+    const auto Position = [&](double pMs) { TrajectoryPoint P; P.Latitude = 45 + Speed * pMs / MetresPerDegree; return P; };
+
+    CTrajectory Trajectory;
+    Trajectory.setClockOffset(milliseconds(3600000));
+    quint32 Seed = 1;
+    double NextSent = 0, Previous = 0, Time = 0, ErrorMax = 0, RateMin = 10, RateMax = 0;
+    bool Started = false, ClockChanged = false, Frozen = false;
+    while (Time < 60000)
+    {
+        double Frame = 1000 / ((static_cast<int>(Time / 4000) % 2) ? SlowFps : Fps);
+        if (!Frozen && (Time > 20000) && (Freeze > 0)) { Frame = Freeze; Frozen = true; }
+        Time += Frame;
+        if (!ClockChanged && (Time > 30000))
+        {
+            Trajectory.setClockOffset(milliseconds(3600000 + std::llround(ClockStep)));
+            ClockChanged = true;
+        }
+        for (; NextSent + Latency <= Time; NextSent += 200)
+        {
+            Seed = Seed * 1103515245u + 12345u;
+            const double Shift = Jitter * ((Seed >> 16) & 0x7fff) / 32768.0;
+            QCOMPARE(Trajectory.addPoint(wall(NextSent + Shift + SenderClock), Position(NextSent), at(Time)), CTrajectory::Result::ACCEPTED);
+            if (!Started) Trajectory.start(Position(NextSent), at(Time));
+            Started = true;
+            Trajectory.retarget(wall(Time), at(Time));
+        }
+        if (!Started) continue;
+        const double Displayed = (Trajectory.advance(at(Time)).Latitude - 45) * MetresPerDegree;
+        if (Time > 5000)
+        {
+            ErrorMax = std::max(ErrorMax, std::fabs(Displayed - Speed * Time));
+            RateMin = std::min(RateMin, (Displayed - Previous) / Frame / Speed);
+            RateMax = std::max(RateMax, (Displayed - Previous) / Frame / Speed);
+        }
+        Previous = Displayed;
+    }
+    const QString Message = QString("error %1 m, speed %2 to %3").arg(ErrorMax).arg(RateMin).arg(RateMax);
+    QVERIFY2(ErrorMax < MaxError, qPrintable(Message));
+    QVERIFY2((RateMin > 0.9) && (RateMax < 1.1), qPrintable(Message));
+}
+
+void TestCore::trajectoryLateDatagram()
+{
+    CTrajectory Trajectory;
+    Trajectory.setClockOffset(milliseconds(50));
+    TrajectoryPoint Point;
+    QCOMPARE(Trajectory.addPoint(wall(0), Point, at(0)), CTrajectory::Result::ACCEPTED);
+    QCOMPARE(Trajectory.addPoint(wall(400), Point, at(400)), CTrajectory::Result::ACCEPTED);
+    QCOMPARE(Trajectory.addPoint(wall(200), Point, at(410)), CTrajectory::Result::LATE);
+    QCOMPARE(Trajectory.addPoint(wall(400), Point, at(420)), CTrajectory::Result::LATE);
+    QCOMPARE(Trajectory.lastPointTime(), wall(450));
+    QCOMPARE(Trajectory.addPoint(wall(600), Point, at(600)), CTrajectory::Result::ACCEPTED);
+}
+
+void TestCore::trajectoryClockChange()
+{
+    // clock of the sender set back by one minute : not rejected until it catches up
+    CTrajectory Trajectory;
+    Trajectory.setClockOffset(milliseconds(0));
+    TrajectoryPoint Point;
+    Trajectory.addPoint(wall(0), Point, at(0));
+    Trajectory.addPoint(wall(200), Point, at(200));
+    QCOMPARE(Trajectory.addPoint(wall(400 - 60000), Point, at(400)), CTrajectory::Result::RESTARTED);
+    QCOMPARE(Trajectory.lastPointTime(), wall(400));
+    QCOMPARE(Trajectory.addPoint(wall(600 - 60000), Point, at(600)), CTrajectory::Result::ACCEPTED);
+    QCOMPARE(Trajectory.lastPointTime(), wall(600));
+    // large correction : the local times stay in order
+    Trajectory.setClockOffset(milliseconds(50000));
+    QCOMPARE(Trajectory.addPoint(wall(800 - 60000), Point, at(800)), CTrajectory::Result::ACCEPTED);
+    QVERIFY(Trajectory.lastPointTime() > wall(600));
+}
+
+void TestCore::trajectoryAngles()
+{
+    // turn through the north, over the 180th meridian : 10 degrees and 0.01 degree per second
+    CTrajectory Trajectory;
+    Trajectory.setClockOffset(milliseconds(0));
+    for (int Time = 0; Time <= 4000; Time += 20)
+    {
+        if (Time % 200 == 0)
+        {
+            TrajectoryPoint Point;
+            Point.Heading = std::fmod(340 + Time / 100.0, 360.0);
+            Point.Longitude = std::remainder(179.98 + Time / 100000.0, 360.0);
+            Trajectory.addPoint(wall(Time), Point, at(Time));
+            if (Time == 0) Trajectory.start(Point, at(Time));
+            Trajectory.retarget(wall(Time), at(Time));
+        }
+        const TrajectoryPoint& Shown = Trajectory.advance(at(Time));
+        QVERIFY((Shown.Heading >= 0) && (Shown.Heading < 360));
+        QVERIFY(std::fabs(std::remainder(Shown.Heading - 340 - Time / 100.0, 360.0)) < 3);
+        QVERIFY(std::fabs(std::remainder(Shown.Longitude - 179.98 - Time / 100000.0, 360.0)) < 0.003);
+    }
+}
+
+void TestCore::trajectoryStale()
+{
+    CTrajectory Trajectory;
+    Trajectory.setClockOffset(milliseconds(0));
+    TrajectoryPoint Point;
+    Trajectory.addPoint(wall(0), Point, at(0));
+    Trajectory.start(Point, at(0));
+    Point.Altitude = 10;
+    Trajectory.addPoint(wall(200), Point, at(200));
+    Trajectory.retarget(wall(200), at(200));
+    const double Moving = Trajectory.advance(at(4000)).Altitude;
+    QVERIFY(Moving > 100);
+    // no more datagram : stopped, without jump afterwards
+    QCOMPARE(Trajectory.advance(at(6000)).Altitude, Moving);
+    QCOMPARE(Trajectory.advance(at(20000)).Altitude, Moving);
 }
 
 QTEST_GUILESS_MAIN(TestCore)
