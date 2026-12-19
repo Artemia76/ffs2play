@@ -43,6 +43,7 @@
 #include "tools/clogger.h"
 #include "net/udpserver.h"
 #include "net/tcpserver.h"
+#include "net/trajectory.h"
 #include "sim/aircraftstate.h"
 #include "tools/datagram.h"
 
@@ -174,8 +175,8 @@ private:
     AirData                 m_sendData;
     /// Title, type or model of the local aircraft changed : VERSION to send with the next DATA
     bool                    m_versionPending;
-    CAircraftState          m_futurData;
-    CAircraftState          m_actualPos;
+    CTrajectory             m_trajectory;
+    static TrajectoryPoint  trajectoryPoint(const CAircraftState& pState);
     CAircraftState          m_AIData;
     CAircraftState          m_AISimData;
     datetime                m_lastPing;
@@ -189,18 +190,13 @@ private:
     timespan                m_latence;
     double                  m_distance;
     timespan                m_refreshRate;
-    timespan                m_remoteRefreshRate;
-    timespan                m_decalage;
     timespan                m_miniPing;
     quint32                 m_objectID;
     quint8                  m_version;
     int                     m_spawned;
     bool                    m_refresh;
-    timespan                m_predictiveTime;
-    QVector<double>         m_frameRateArray;
     QTimer                  m_timerCreateAI;
     AIResol                 m_AIResolution;
-    int                     m_frameCount;
     double                  m_ecart;
     datetime                m_lastAIUpdate;
     bool                    m_disabled;
@@ -209,17 +205,9 @@ private:
     bool                    m_local;
     int                     m_sel_iplocal;
     bool                    m_trySimpleAI;
-    datetime                m_lastRender;
-    double                  m_deltaAltitude;
-    double                  m_deltaLongitude;
-    double                  m_deltaLatitude;
-    double                  m_deltaHeading;
-    double                  m_deltaPitch;
-    double                  m_deltaBank;
     bool                    m_visible;
     bool                    m_spawnable;
     bool                    m_blockData;
-    double                  m_old_fps;
     double                  m_old_GND_AI;
     QString                 m_team;
     bool                    m_EnforceTCP;
@@ -268,7 +256,7 @@ private:
     ///
     void                    spawnAI(bool pFlag);
     void                    refreshData();
-    void                    updateAI(datetime pTime, float pFPS);
+    void                    updateAI();
     void                    createAI();
     void                    resetAI();
 signals:
