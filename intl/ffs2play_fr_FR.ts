@@ -662,8 +662,13 @@
     </message>
     <message>
         <location filename="../gui/dialogp2p.ui" line="375"/>
-        <source>P2P Port is used by FFS2Play to each other peers. Valid range for P2P application is 49152 to 65535</source>
-        <translation>Le port P2P est utilisé par FFS2Plau pour joindre les autres joueurs. La plage valide pour une application P2P est de 49152 à 65535</translation>
+        <source>Port used to reach the other players. Recommended range : 49152 to 65535</source>
+        <translation>Port utilisé pour joindre les autres joueurs. Plage conseillée : 49152 à 65535</translation>
+    </message>
+    <message>
+        <location filename="../gui/dialogp2p.ui" line="403"/>
+        <source>Choose a port below 49152 only if your Internet provider does not let you open the recommended ones. Avoid 5000, 47500 and 47600, used by the simulators.</source>
+        <translation>Ne choisissez un port inférieur à 49152 que si votre fournisseur d&apos;accès ne permet pas d&apos;ouvrir ceux conseillés. Évitez 5000, 47500 et 47600, utilisés par les simulateurs.</translation>
     </message>
     <message>
         <location filename="../gui/dialogp2p.ui" line="396"/>
