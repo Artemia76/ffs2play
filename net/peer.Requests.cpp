@@ -113,6 +113,7 @@ void CPeer::sendPing()
         // probe again every address of the peer
         if ((m_PeerMode == UDP) && (m_candidates.count() > 1)) m_EP.clear();
         m_miniPing = milliseconds(1000);
+        m_trajectory.reset();
         spawnAI(false);
     }
 }

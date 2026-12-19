@@ -197,7 +197,7 @@ void CPeer::Start()
     }
     m_settings.endGroup();
     m_disabled = false;
-    m_old_fps = std::numeric_limits<double>::quiet_NaN();
+    m_trajectory.reset();
 }
 
 ///
@@ -289,6 +289,23 @@ void CPeer::createAI()
 }
 
 ///
+/// \brief CPeer::trajectoryPoint
+/// \param pState
+/// \return position and attitude of pState
+///
+TrajectoryPoint CPeer::trajectoryPoint(const CAircraftState& pState)
+{
+    TrajectoryPoint Point;
+    Point.Altitude = pState.Altitude;
+    Point.Latitude = pState.Latitude;
+    Point.Longitude = pState.Longitude;
+    Point.Heading = pState.Heading;
+    Point.Pitch = pState.Pitch;
+    Point.Bank = pState.Bank;
+    return Point;
+}
+
+///
 /// \brief CPeer::refreshData
 ///
 void CPeer::refreshData()
@@ -309,88 +326,29 @@ void CPeer::refreshData()
     {
         m_AIData = m_data;
         m_simManager.freezeAI(m_objectID, m_data.OnGround);
-        m_lastRender = Now();
-        if (m_spawned==5) m_spawned=6;
+        m_trajectory.start(trajectoryPoint(m_data), steady_clock::now());
+        m_spawned=6;
     }
     // We have fresh data and are ready to compute extrapolation
     if (m_spawned >=6)
     {
-        m_predictiveTime = m_remoteRefreshRate*3;
-        // Extrapolation compute
-        timespan Retard = m_lastData - m_data.TimeStamp; //Calcul du retard absolu de la donnée
-        if (Retard.count() < 0) Retard = milliseconds(0);
-        //double Periode = m_RemoteRefreshRate.TotalMilliseconds; //Calcul de la période entre deux données
-        if (m_remoteRefreshRate.count() > 0)
-        {
-            // On mémorise la position actuelle de l'extrapolation
-            //m_actualPos = m_AIData;
-            m_actualPos.TimeStamp = m_lastRender;
-            m_actualPos.Altitude = m_AIData.Altitude;
-            m_actualPos.Latitude = m_AIData.Latitude;
-            m_actualPos.Longitude = m_AIData.Longitude;
-            m_actualPos.Heading = m_AIData.Heading;
-            m_actualPos.Bank = m_AIData.Bank;
-            m_actualPos.Pitch = m_AIData.Pitch;
-
-            m_futurData.TimeStamp = m_lastRender + m_predictiveTime;
-            double CoefHoriz = static_cast<double>((m_futurData.TimeStamp - m_data.TimeStamp).count()) / static_cast<double>(m_remoteRefreshRate.count());
-            m_futurData.Altitude = m_data.Altitude + ((m_data.Altitude - m_oldData.Altitude) * CoefHoriz);
-            m_futurData.Longitude = m_data.Longitude + ((m_data.Longitude - m_oldData.Longitude) * CoefHoriz);
-            m_futurData.Latitude = m_data.Latitude + ((m_data.Latitude - m_oldData.Latitude) * CoefHoriz);
-            double Gam_Heading = m_data.Heading - m_oldData.Heading;
-            if (Gam_Heading < -180) Gam_Heading += 360;
-            if (Gam_Heading > 180) Gam_Heading -= 360;
-            m_futurData.Heading = m_data.Heading + (Gam_Heading * CoefHoriz);
-            if (m_futurData.Heading < 0) m_futurData.Heading = m_futurData.Heading + 360;
-            if (m_futurData.Heading >= 360) m_futurData.Heading = m_futurData.Heading - 360;
-            double Gam_Pitch = m_data.Pitch - m_oldData.Pitch;
-            if (Gam_Pitch < -180) Gam_Pitch += 360;
-            if (Gam_Pitch > 180) Gam_Pitch -= 360;
-            m_futurData.Pitch = m_data.Pitch + (Gam_Pitch * CoefHoriz);
-            if (m_futurData.Pitch < -180) m_futurData.Pitch = m_futurData.Pitch + 360;
-            if (m_futurData.Pitch >= 180) m_futurData.Pitch = m_futurData.Pitch - 360;
-            double Gam_Bank = m_data.Bank - m_oldData.Bank;
-            if (Gam_Bank < -180) Gam_Bank += 360;
-            if (Gam_Bank > 180) Gam_Bank -= 360;
-            m_futurData.Bank = m_data.Bank + (Gam_Bank * CoefHoriz);
-            if (m_futurData.Bank < -180) m_futurData.Bank = m_futurData.Bank + 360;
-            if (m_futurData.Bank >= 180) m_futurData.Bank = m_futurData.Bank - 360;
-            //Calcul des deltas de correction
-            m_deltaAltitude = m_futurData.Altitude - m_actualPos.Altitude;
-            m_deltaLatitude = m_futurData.Latitude - m_actualPos.Latitude;
-            m_deltaLongitude = m_futurData.Longitude - m_actualPos.Longitude;
-            m_deltaHeading = m_futurData.Heading - m_actualPos.Heading;
-            if (m_deltaHeading < -180) m_deltaHeading += 360;
-            if (m_deltaHeading >= 180) m_deltaHeading -= 360;
-            m_deltaPitch = m_futurData.Pitch - m_actualPos.Pitch;
-            if (m_deltaPitch < -180) m_deltaPitch += 360;
-            if (m_deltaPitch >= 180) m_deltaPitch -= 360;
-            m_deltaBank = m_futurData.Bank - m_actualPos.Bank;
-            if (m_deltaBank < -180) m_deltaBank += 360;
-            if (m_deltaBank >= 180) m_deltaBank -= 360;
-        }
+        m_trajectory.retarget(Now(), steady_clock::now());
         m_spawned = 7;
-        m_actualPos.Pitch = m_AIData.Pitch;
         if (m_data.OnGround != m_oldData.OnGround) m_simManager.freezeAI(m_objectID,m_data.OnGround);
     }
 }
 
 ///
 /// \brief CPeer::updateAI
-/// \param pTime
-/// \param pFPS
+/// Called at each frame of the simulator
 ///
-void CPeer::updateAI(datetime pTime, float pFPS)
+void CPeer::updateAI()
 {
     if (m_disableCalculation)
     {
         return;
     }
-    if ((m_objectID == 0) || (m_version != PROTO_VERSION))
-    {
-        m_lastRender = pTime;
-    }
-    else
+    if ((m_objectID != 0) && (m_version == PROTO_VERSION))
     {
         if (m_spawned >=5)
         {
@@ -423,27 +381,13 @@ void CPeer::updateAI(datetime pTime, float pFPS)
             // If we have enougth data (new + old) we start run interpolation
             if (m_spawned >=7)
             {
-                double FPSAvg = static_cast<double>(pFPS);
-                if (!std::isnan(m_old_fps))
-                {
-                    FPSAvg = (FPSAvg + m_old_fps)/2.0;
-                }
-                m_old_fps = static_cast<double>(pFPS);
-                timespan Temps = duration_cast<milliseconds>(milliseconds(1000) / FPSAvg);
-                double CoefInterpol = static_cast<double>(Temps.count()) / static_cast<double>(duration_cast<milliseconds>(m_futurData.TimeStamp - m_actualPos.TimeStamp).count());
-                m_lastRender = pTime;
-                m_AIData.Altitude += m_deltaAltitude * CoefInterpol;
-                m_AIData.Latitude += m_deltaLatitude * CoefInterpol;
-                m_AIData.Longitude += m_deltaLongitude * CoefInterpol;
-                m_AIData.Heading += m_deltaHeading * CoefInterpol;
-                if (m_AIData.Heading < 0) m_AIData.Heading += 360;
-                if (m_AIData.Heading >= 360) m_AIData.Heading -= 360;
-                m_AIData.Pitch += m_deltaPitch * CoefInterpol;
-                if (m_AIData.Pitch < -180) m_AIData.Pitch += 360;
-                if (m_AIData.Pitch >= 180) m_AIData.Pitch -= 360;
-                m_AIData.Bank += m_deltaBank * CoefInterpol;
-                if (m_AIData.Bank < -180) m_AIData.Bank += 360;
-                if (m_AIData.Bank >= 180) m_AIData.Bank -= 360;
+                const TrajectoryPoint& Point = m_trajectory.advance(steady_clock::now());
+                m_AIData.Altitude = Point.Altitude;
+                m_AIData.Latitude = Point.Latitude;
+                m_AIData.Longitude = Point.Longitude;
+                m_AIData.Heading = Point.Heading;
+                m_AIData.Pitch = Point.Pitch;
+                m_AIData.Bank = Point.Bank;
             }
             if (m_data.OnGround && (!m_simManager.getOption(DisableAltCorr)))
             {
@@ -452,6 +396,7 @@ void CPeer::updateAI(datetime pTime, float pFPS)
                 // MSFS 2024 lists no height for its models : the AI gives its own
                 const double CGHeight = (m_AIResolution.cgHeight() == 0.0) ? m_AISimData.StaticCGHeight : m_AIResolution.cgHeight();
                 m_AIData.Altitude = m_AISimData.GroundAltitude + CGHeight;
+                m_trajectory.setAltitude(m_AIData.Altitude);
             }
             if (m_spawned >= 7)
             {
