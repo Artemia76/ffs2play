@@ -1,5 +1,10 @@
 ChangeLog:
 
+2.5.3 : Smoother peers
+        FSX, Prepar3D, MSFS : the aircraft of the other pilots no longer jump forward after a slow or frozen frame
+        FSX, Prepar3D, MSFS : steadier speed, no more constant delay at high frame rates
+        Clock corrections between two pilots applied progressively, late datagrams ignored
+
 2.5.2 : First release with the updates from the FFS2Play portal (2.5.1 was tagged but never released)
         Same features as 2.5.1 below
         Windows : installer built by the continuous integration with the MSFS 2024 SDK
