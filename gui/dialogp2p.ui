@@ -372,7 +372,7 @@
       <item>
        <widget class="QLabel" name="label_8">
         <property name="text">
-         <string>P2P Port is used by FFS2Play to each other peers. Valid range for P2P application is 49152 to 65535</string>
+         <string>Port used to reach the other players. Recommended range : 49152 to 65535</string>
         </property>
         <property name="wordWrap">
          <bool>true</bool>
@@ -399,6 +399,9 @@
         </item>
         <item>
          <widget class="QSpinBox" name="numPort">
+          <property name="toolTip">
+           <string>Choose a port below 49152 only if your Internet provider does not let you open the recommended ones. Avoid 5000, 47500 and 47600, used by the simulators.</string>
+          </property>
           <property name="sizePolicy">
            <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
             <horstretch>0</horstretch>
@@ -418,7 +421,7 @@
            <string/>
           </property>
           <property name="minimum">
-           <number>49152</number>
+           <number>1024</number>
           </property>
           <property name="maximum">
            <number>65535</number>

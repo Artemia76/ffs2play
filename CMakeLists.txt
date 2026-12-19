@@ -278,6 +278,20 @@ if(WIN32 OR APPLE)
     install(SCRIPT ${_deploy_script})
 endif()
 
+if(APPLE)
+    # macdeployqt changes the bundle after the linker signature : sign it again (ad hoc, no Apple certificate),
+    # macOS may refuse to run an arm64 application whose signature is not valid
+    install(CODE "
+        set(_app \"\$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}/ffs2play.app\")
+        execute_process(
+            COMMAND codesign --force --deep --sign - \"\${_app}\"
+            RESULT_VARIABLE _sign_result)
+        if(NOT _sign_result EQUAL 0)
+            message(FATAL_ERROR \"codesign failed on \${_app}\")
+        endif()
+    ")
+endif()
+
 if(WIN32 AND MSVC)
     # Ship the Visual C++ runtime next to the executable
     set(CMAKE_INSTALL_SYSTEM_RUNTIME_DESTINATION ${CMAKE_INSTALL_BINDIR})
@@ -308,6 +322,14 @@ set(CPACK_PACKAGE_EXECUTABLES "ffs2play" "FFS2Play")
 set(CPACK_RESOURCE_FILE_LICENSE "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE.GPLv3")
 set(CPACK_PACKAGE_FILE_NAME
     "ffs2play_${PROJECT_VERSION_MAJOR}_${PROJECT_VERSION_MINOR}_${PROJECT_VERSION_PATCH}_${CMAKE_SYSTEM_NAME}")
+# One disk image per architecture : the portal offers it from this suffix (suite contract update-api.md)
+if(APPLE)
+    if(CMAKE_OSX_ARCHITECTURES)
+        string(APPEND CPACK_PACKAGE_FILE_NAME "_${CMAKE_OSX_ARCHITECTURES}")
+    else()
+        string(APPEND CPACK_PACKAGE_FILE_NAME "_${CMAKE_SYSTEM_PROCESSOR}")
+    endif()
+endif()
 
 if(WIN32)
     set(CPACK_GENERATOR INNOSETUP)
