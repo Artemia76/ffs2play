@@ -121,8 +121,22 @@ jobs:
         run: ctest --test-dir out/build/${{ matrix.preset }} -C Release --output-on-failure
 
       - name: Package
-        if: matrix.package
+        if: matrix.package && runner.os != 'macOS'
         run: cpack --preset ${{ matrix.build_preset }}
+
+      # hdiutil sometimes fails with "Resource busy" on the GitHub runners : try again
+      - name: Package (macOS)
+        if: matrix.package && runner.os == 'macOS'
+        shell: bash
+        run: |
+          for attempt in 1 2 3; do
+            if cpack --preset ${{ matrix.build_preset }}; then
+              exit 0
+            fi
+            echo "::warning::Disk image not created (attempt $attempt of 3)"
+            if [ "$attempt" -lt 3 ]; then sleep 15; fi
+          done
+          exit 1
 
       # No Apple Silicon Mac to try the ARM package on : at least check what the portal will offer (suite sheet 0006)
       - name: Check disk image
