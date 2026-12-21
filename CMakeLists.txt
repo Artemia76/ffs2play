@@ -349,6 +349,9 @@ if(WIN32)
     set(CPACK_INNOSETUP_RUN_EXECUTABLES ffs2play)
     set(CPACK_CREATE_DESKTOP_LINKS ffs2play)
     set(CPACK_INNOSETUP_SETUP_AppId "{{7E043FC6-3D67-46C1-BB94-AC9C9E278E3D}")
+    # Icon of the entry in Settings > Apps (otherwise Windows shows a generic icon) ;
+    # backslashes escaped twice : CPackConfig.cmake parses the value again
+    set(CPACK_INNOSETUP_SETUP_UninstallDisplayIcon "{app}\\\\bin\\\\ffs2play.exe")
     set(CPACK_INNOSETUP_SETUP_InfoBeforeFile "${CMAKE_CURRENT_SOURCE_DIR}/changelog.txt")
     set(CPACK_INNOSETUP_EXTRA_SCRIPTS "${CMAKE_CURRENT_SOURCE_DIR}/cmake/innosetup_cleanup.iss")
 elseif(APPLE)
