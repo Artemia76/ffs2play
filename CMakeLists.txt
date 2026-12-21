@@ -143,6 +143,7 @@ qt_add_executable(ffs2play WIN32 MACOSX_BUNDLE
     net/tcpserver.cpp net/tcpserver.h
     net/udpserver.cpp net/udpserver.h
     net/trajectory.cpp net/trajectory.h
+    net/peerport.cpp net/peerport.h
     net/upnpclient.cpp net/upnpclient.h
     sim/aircraftstate.cpp sim/aircraftstate.h
     sim/analyzer.cpp sim/analyzer.h

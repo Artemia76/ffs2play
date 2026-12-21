@@ -44,6 +44,7 @@
 #include "net/udpserver.h"
 #include "net/tcpserver.h"
 #include "net/trajectory.h"
+#include "net/peerport.h"
 #include "sim/aircraftstate.h"
 #include "tools/datagram.h"
 
@@ -168,8 +169,14 @@ private:
     QHostAddress            m_externalIP6;
     QVector<QHostAddress>   m_candidates;
     bool                    isCandidate(const QHostAddress& pAddress) const;
+    /// Another peer has this address (players behind one public IP) : its datagrams can not be told apart by address
+    bool                    sharesAddress(const QHostAddress& pAddress) const;
     static QHostAddress     normalized(const QHostAddress& pAddress);
+    /// Port given by the portal (compared with the Whazzup : never changed here)
     quint16                 m_port;
+    /// Port the UDP messages are sent to : m_port, or the source port of the peer's datagrams when its router
+    /// rewrites it (suite sheet 0009)
+    quint16                 m_replyPort;
     CAircraftState          m_data;
     CAircraftState          m_oldData;
     AirData                 m_sendData;
