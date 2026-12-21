@@ -1,5 +1,12 @@
 ChangeLog:
 
+2.5.4 : Pilots behind a router that changes the port
+        P2P : a pilot whose router or Internet provider changes the UDP port (symmetric NAT, shared IPv4 address,
+              VPN) is now reached through the port their data comes from ; the other pilot needs 2.5.4,
+              the pilot behind such a router may keep an older version
+        Windows : product version shown with dots in the file properties
+        Windows : FFS2Play icon in Settings > Apps
+
 2.5.3 : Smoother peers
         FSX, Prepar3D, MSFS : the aircraft of the other pilots no longer jump forward after a slow or frozen frame
         FSX, Prepar3D, MSFS : steadier speed, no more constant delay at high frame rates
