@@ -100,6 +100,16 @@ void CPeer::sendPing()
     stream << static_cast<quint8>(Protocol::PING);
     send(Data);
     m_counter++;
+#ifdef FFS_DEBUG
+    // never answered : addresses probed and port, every minute (heartbeat 5 s)
+    if ((!m_onLine) && (m_counter % 12 == 3))
+    {
+        QStringList Addresses;
+        for (const QHostAddress& Candidate : std::as_const(m_candidates)) Addresses << Candidate.toString();
+        m_log.log("Peer [" + m_callSign + "] : no answer to " + QString::number(m_counter) + " pings sent to " +
+                   Addresses.join(" / ") + " port " + QString::number(m_port),Qt::darkBlue,LEVEL_NORMAL);
+    }
+#endif
     if ((m_counter > 2) && m_onLine)
     {
 #ifdef FFS_DEBUG

@@ -82,7 +82,17 @@ void CPeer::OnReceiveMessage(QNetworkDatagram pDatagram)
     if (m_PeerMode==UDP)
     {
         // accepted from every address of the peer : each side may keep a different layer
-        if ((m_port != pDatagram.senderPort()) || (!isCandidate(pDatagram.senderAddress()))) return;
+        if (!isCandidate(pDatagram.senderAddress())) return;
+        if (m_port != pDatagram.senderPort())
+        {
+#ifdef FFS_DEBUG
+            // address of this peer, other port : its router probably rewrites the source port (CGNAT, symmetric NAT)
+            m_log.log("Peer [" + m_callSign + "] : datagram from " + normalized(pDatagram.senderAddress()).toString() +
+                       " port " + QString::number(pDatagram.senderPort()) + " ignored, expected port " +
+                       QString::number(m_port),Qt::darkBlue,LEVEL_NORMAL);
+#endif
+            return;
+        }
         if (m_EP.isNull())
         {
             m_EP = normalized(pDatagram.senderAddress());
