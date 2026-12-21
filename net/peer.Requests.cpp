@@ -44,7 +44,8 @@ void CPeer::send(const QByteArray &pOutput)
         if (m_sel_iplocal >= m_candidates.count()) m_sel_iplocal = 0;
         Host = m_candidates[m_sel_iplocal++];
     }
-    QNetworkDatagram Output(pOutput,Host, m_port);
+    // UDP : reply port, learnt from the peer's datagrams when its router rewrites the port (suite sheet 0009)
+    QNetworkDatagram Output(pOutput,Host, m_replyPort);
 
     if (m_PeerMode==UDP)
             m_UDPServer->send(Output);
@@ -107,7 +108,7 @@ void CPeer::sendPing()
         QStringList Addresses;
         for (const QHostAddress& Candidate : std::as_const(m_candidates)) Addresses << Candidate.toString();
         m_log.log("Peer [" + m_callSign + "] : no answer to " + QString::number(m_counter) + " pings sent to " +
-                   Addresses.join(" / ") + " port " + QString::number(m_port),Qt::darkBlue,LEVEL_NORMAL);
+                   Addresses.join(" / ") + " port " + QString::number(m_replyPort),Qt::darkBlue,LEVEL_NORMAL);
     }
 #endif
     if ((m_counter > 2) && m_onLine)
@@ -122,6 +123,8 @@ void CPeer::sendPing()
         m_version = 0;
         // probe again every address of the peer
         if ((m_PeerMode == UDP) && (m_candidates.count() > 1)) m_EP.clear();
+        // its router may give another port next time : learnt again from its next datagram
+        m_replyPort = m_port;
         m_miniPing = milliseconds(1000);
         m_trajectory.reset();
         spawnAI(false);

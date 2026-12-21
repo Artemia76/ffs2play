@@ -29,6 +29,16 @@
 
 #include "net/peer.h"
 
+namespace
+{
+    /// Every peer, to find the ones sharing an address (sharesAddress) ; peers live in the main thread
+    QList<const CPeer*>& peers()
+    {
+        static QList<const CPeer*> Peers;
+        return Peers;
+    }
+}
+
 ///
 /// \brief CPeer::CPeer
 /// \param pServer
@@ -70,6 +80,8 @@ CPeer::CPeer(UDPServer* pUDPServer,
         m_internalIP = *pInternalIP;
     }
     m_port = pPort;
+    m_replyPort = pPort;
+    peers().append(this);
     m_local = pLocal;
     // addresses probed in turn until the peer answers (contract p2p-peer.md)
     if (!m_externalIP6.isNull()) m_candidates.append(m_externalIP6);
@@ -122,6 +134,20 @@ bool CPeer::isCandidate(const QHostAddress& pAddress) const
 }
 
 ///
+/// \brief CPeer::sharesAddress
+/// \param pAddress
+/// \return true if another peer has pAddress among its addresses
+///
+bool CPeer::sharesAddress(const QHostAddress& pAddress) const
+{
+    for (const CPeer* Peer : std::as_const(peers()))
+    {
+        if ((Peer != this) && Peer->isCandidate(pAddress)) return true;
+    }
+    return false;
+}
+
+///
 /// \brief CPeer::normalized
 /// \param pAddress
 /// \return IPv4-mapped IPv6 address converted to IPv4
@@ -138,6 +164,7 @@ QHostAddress CPeer::normalized(const QHostAddress& pAddress)
 ///
 CPeer::~CPeer()
 {
+    peers().removeOne(this);
     disconnect(&m_heartBeat, &QTimer::timeout, this, &CPeer::OnHeartBeat);
     disconnect(&m_timerCreateAI, &QTimer::timeout, this, &CPeer::OnTimerCreateAI);
     if (m_TCPClient!=nullptr)
@@ -448,7 +475,7 @@ PeerConnexionState CPeer::GetConnexionState ()
 {
     PeerConnexionState State;
     State.IP = m_EP;
-    State.Port = m_port;
+    State.Port = m_replyPort;
     State.Ping = m_latence.count();
     State.RcvCnt = m_counter_In;
     State.SndCnt = m_counter_Out;

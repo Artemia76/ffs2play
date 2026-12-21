@@ -39,6 +39,7 @@
 
 #include "ffs2play.qpb.h"
 #include "net/trajectory.h"
+#include "net/peerport.h"
 #include "net/upnpclient.h"
 #include "web/caddrrequest.h"
 #include "tools/crypto.h"
@@ -104,6 +105,10 @@ private slots:
     void trajectoryClockChange();
     void trajectoryAngles();
     void trajectoryStale();
+
+    // Reply port of a peer whose router rewrites the source port (net/peerport, suite sheet 0009)
+    void peerPortDecision_data();
+    void peerPortDecision();
 
     // ATC type / model of MSFS (tools/atcname)
     void atcName_data();
@@ -1363,6 +1368,37 @@ void TestCore::trajectoryStale()
     // no more datagram : stopped, without jump afterwards
     QCOMPARE(Trajectory.advance(at(6000)).Altitude, Moving);
     QCOMPARE(Trajectory.advance(at(20000)).Altitude, Moving);
+}
+
+void TestCore::peerPortDecision_data()
+{
+    QTest::addColumn<int>("Announced");
+    QTest::addColumn<int>("Reply");
+    QTest::addColumn<int>("Sender");
+    QTest::addColumn<bool>("Shared");
+    QTest::addColumn<int>("Expected");
+    const int Accept = int(PeerPort::Decision::ACCEPT), Adopt = int(PeerPort::Decision::ADOPT), Refuse = int(PeerPort::Decision::REFUSE);
+    QTest::newRow("announced port") << 54857 << 54857 << 54857 << false << Accept;
+    QTest::newRow("announced port, shared address") << 54857 << 54857 << 54857 << true << Accept;
+    // NDR755 on 2026-12-21 : 54857 rewritten to 26620 by its router
+    QTest::newRow("rewritten port learnt") << 54857 << 54857 << 26620 << false << Adopt;
+    QTest::newRow("learnt port") << 54857 << 26620 << 26620 << false << Accept;
+    QTest::newRow("router gives another port") << 54857 << 26620 << 31000 << false << Adopt;
+    QTest::newRow("back to the announced port") << 54857 << 26620 << 54857 << false << Adopt;
+    QTest::newRow("back to the announced port, shared address") << 54857 << 26620 << 54857 << true << Adopt;
+    // two players behind one public IP : the port of the other one must not be taken
+    QTest::newRow("other player behind the same IP") << 54857 << 54857 << 54858 << true << Refuse;
+    QTest::newRow("learnt port, shared address") << 54857 << 26620 << 26620 << true << Accept;
+}
+
+void TestCore::peerPortDecision()
+{
+    QFETCH(int, Announced);
+    QFETCH(int, Reply);
+    QFETCH(int, Sender);
+    QFETCH(bool, Shared);
+    QFETCH(int, Expected);
+    QCOMPARE(int(PeerPort::decide(quint16(Announced), quint16(Reply), quint16(Sender), Shared)), Expected);
 }
 
 QTEST_GUILESS_MAIN(TestCore)
