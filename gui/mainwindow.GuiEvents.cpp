@@ -214,6 +214,8 @@ void MainWindow::onPeerShowContextMenu(const QPoint&pos)
 void MainWindow::openMappingBox()
 {
     QListWidgetItem* item = ui->lwPeer->currentItem();
+    // The peer may have left while the menu was open
+    if (item == nullptr) return;
     AIReplace* Dialog = new AIReplace(item->text());
     Dialog->show();
 }

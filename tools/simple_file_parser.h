@@ -293,7 +293,11 @@ public:
    *          std::vector.
    * @returns The i-th token.
    */
-  const std::string& get_token(size_t i) const {return m_tokens[i];}
+  const std::string& get_token(size_t i) const {
+    // FFS2Play : empty if the line has fewer tokens (truncated file)
+    static const std::string empty;
+    return (i < m_tokens.size()) ? m_tokens[i] : empty;
+  }
 
   /**
    * Get the i-th token as an unsigned integer.
@@ -303,7 +307,7 @@ public:
    *          std::vector.
    * @returns The i-th token as an unsigned integer.
    */
-  unsigned get_token_uint(size_t i) const {return atoi(m_tokens[i].c_str());}
+  unsigned get_token_uint(size_t i) const {return atoi(get_token(i).c_str());}
 
   /**
    * Is the i-th token an unsigned integer?
@@ -323,7 +327,7 @@ public:
    *          std::vector.
    * @returns The i-th token as a signed integer.
    */
-  unsigned get_token_int(size_t i) const {return atoi(m_tokens[i].c_str());}
+  unsigned get_token_int(size_t i) const {return atoi(get_token(i).c_str());}
 
   /**
    * Is the i-th token an integer?

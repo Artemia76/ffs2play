@@ -34,8 +34,9 @@ namespace
     /// Every peer, to find the ones sharing an address (sharesAddress) ; peers live in the main thread
     QList<const CPeer*>& peers()
     {
-        static QList<const CPeer*> Peers;
-        return Peers;
+        // Never destroyed : a peer may still be destroyed after the static objects, when the program exits
+        static QList<const CPeer*>* const Peers = new QList<const CPeer*>;
+        return *Peers;
     }
 }
 
@@ -129,6 +130,22 @@ bool CPeer::isCandidate(const QHostAddress& pAddress) const
     {
         // tolerant comparison : the dual stack socket gives IPv4 senders as ::ffff:a.b.c.d
         if (Candidate.isEqual(pAddress)) return true;
+    }
+    return false;
+}
+
+///
+/// \brief CPeer::isPortOfAnotherPeer
+/// \param pAddress
+/// \param pPort
+/// \return true if another peer has pAddress and uses pPort
+///
+bool CPeer::isPortOfAnotherPeer(const QHostAddress& pAddress, quint16 pPort) const
+{
+    for (const CPeer* Peer : std::as_const(peers()))
+    {
+        if ((Peer != this) && ((Peer->m_port == pPort) || (Peer->m_replyPort == pPort))
+            && Peer->isCandidate(pAddress)) return true;
     }
     return false;
 }

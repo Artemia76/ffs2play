@@ -105,7 +105,7 @@ void DialogProfils::on_btnAdd_pressed()
     SUser User;
     User.Profil = "Profil";
     int Row = ui->listWidget->currentRow();
-    m_webManager.m_users.insert(Row+1,User);
+    m_webManager.InsertUser(Row+1,User);
     QListWidgetItem* item = new QListWidgetItem("Profil");
     ui->listWidget->insertItem(Row+1,item);
     ui->listWidget->setCurrentRow(Row+1);
@@ -197,7 +197,9 @@ void DialogProfils::applyChangedItem()
 {
     if (m_currentProfil != NULL)
     {
-        SUser& user = m_webManager.m_users[ui->listWidget->row(m_currentProfil)];
+        const int row = ui->listWidget->row(m_currentProfil);
+        if ((row < 0) || (row >= m_webManager.m_users.count())) return;
+        SUser& user = m_webManager.m_users[row];
         if (!ui->lineEdit_ProfilName->text().isEmpty())
         {
             user.Profil = ui->lineEdit_ProfilName->text();

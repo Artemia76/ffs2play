@@ -42,7 +42,10 @@ void CPeer::OnNewTCPConnection(TCPClient* pTCPClient)
             m_EP = normalized(pTCPClient->getPeerAddress());
             if (m_TCPClient!=nullptr)
             {
-                delete(m_TCPClient);
+                // Later : the previous connection may be the origin of the current signal
+                disconnect(m_TCPClient, nullptr, this, nullptr);
+                m_TCPClient->close();
+                m_TCPClient->deleteLater();
             }
             m_TCPClient = pTCPClient;
             m_TCPServer->accept(m_TCPClient);
@@ -98,8 +101,10 @@ void CPeer::OnReceiveMessage(QNetworkDatagram pDatagram)
                 break;
             case PeerPort::Decision::REFUSE:
 #ifdef FFS_DEBUG
+                // every peer gets every datagram : nothing to report if it is the one of another known peer
+                if (isPortOfAnotherPeer(pDatagram.senderAddress(), SenderPort)) return;
                 m_log.log("Peer [" + m_callSign + "] : datagram from " + normalized(pDatagram.senderAddress()).toString() +
-                           " port " + QString::number(SenderPort) + " ignored : another peer has this address",
+                           " port " + QString::number(SenderPort) + " ignored : unknown port, and another peer has this address",
                            Qt::darkBlue,LEVEL_NORMAL);
 #endif
                 return;

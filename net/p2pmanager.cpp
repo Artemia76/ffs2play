@@ -29,6 +29,7 @@
 
 #include <QNetworkInterface>
 #include <cfloat>
+#include <utility>
 
 #include "tools/singleton.h"
 
@@ -477,27 +478,20 @@ void CP2PManager::whazzup_Update(QVector<PeerData>& pWhazzup)
             if (user_change) deleteUser(Peer->CallSign);
         }
     }
-    //Make invert research to purge disconnected peers
-    for (QVector<CPeer*>::iterator it = m_peers.begin() ; it != m_peers.end();)
+    // Make invert research to purge disconnected peers.
+    // Listed first, removed afterwards : deleteUser() changes m_peers, so no iterator on it may be kept
+    // (Qt 6 moves the beginning of the list when its first element is removed)
+    QStringList Gone;
+    for (const CPeer* Peer : std::as_const(m_peers))
     {
         bool find=false;
-        for (PeerData data : pWhazzup)
+        for (const PeerData& data : std::as_const(pWhazzup))
         {
-            if (data.CallSign==(*it)->CallSign)
-            {
-                if ((!m_Shadow) && (data.CallSign == m_CallSign))
-                {
-                    find = false;
-                }
-                else find = true;
-            }
+            if (data.CallSign == Peer->CallSign) find = m_Shadow || (data.CallSign != m_CallSign);
         }
-        if (!find)
-        {
-            deleteUser((*it)->CallSign);
-        }
-        else it++;
+        if (!find) Gone.append(Peer->CallSign);
     }
+    for (const QString& CallSign : std::as_const(Gone)) deleteUser(CallSign);
 }
 
 ///
@@ -506,20 +500,18 @@ void CP2PManager::whazzup_Update(QVector<PeerData>& pWhazzup)
 ///
 void CP2PManager::deleteUser(const QString pCallsign)
 {
-    for (QVector<CPeer*>::iterator it = m_peers.begin() ; it != m_peers.end();)
+    for (qsizetype i = m_peers.count() - 1; i >= 0; --i)
     {
-        if ((*it)->CallSign == pCallsign)
-        {
+        if (m_peers.at(i)->CallSign != pCallsign) continue;
 #ifdef FFS_DEBUG
-            m_log.log("P2PManager : Remove user " + (*it)->CallSign, Qt::blue, LEVEL_NORMAL);
+        m_log.log("P2PManager : Remove user " + pCallsign, Qt::blue, LEVEL_NORMAL);
 #endif
-            disconnect(this, &CP2PManager::fireSendTChat, (*it), &CPeer::OnSendTChat);
-            disconnect((*it), &CPeer::fireReceiveTChat, this, &CP2PManager::onReceiveTChat);
-            emit firePeerRemove((*it)->CallSign);
-            delete (*it);
-            it=m_peers.erase(it);
-        }
-        else it++;
+        // Out of the list before its destruction : the list never holds a destroyed peer
+        CPeer* Peer = m_peers.takeAt(i);
+        disconnect(this, &CP2PManager::fireSendTChat, Peer, &CPeer::OnSendTChat);
+        disconnect(Peer, &CPeer::fireReceiveTChat, this, &CP2PManager::onReceiveTChat);
+        emit firePeerRemove(pCallsign);
+        delete Peer;
     }
 }
 
@@ -575,18 +567,19 @@ void CP2PManager::setDisable(const QString &pCallsign, bool pFlag)
 ///
 void CP2PManager::clear ()
 {
-    for (QVector<CPeer*>::iterator it = m_peers.begin(); it != m_peers.end() ; ++it)
+    // The list is emptied first : it never holds a destroyed peer
+    const QVector<CPeer*> Peers = std::exchange(m_peers, {});
+    for (CPeer* Peer : Peers)
     {
-        QString CallSign = (*it)->CallSign;
+        const QString CallSign = Peer->CallSign;
 #ifdef FFS_DEBUG
         m_log.log("P2PManager : Remove user " + CallSign, Qt::blue, LEVEL_NORMAL);
 #endif
-        disconnect(this, &CP2PManager::fireSendTChat, *it, &CPeer::OnSendTChat);
-        disconnect(*it, &CPeer::fireReceiveTChat, this, &CP2PManager::onReceiveTChat);
-        delete (*it);
+        disconnect(this, &CP2PManager::fireSendTChat, Peer, &CPeer::OnSendTChat);
+        disconnect(Peer, &CPeer::fireReceiveTChat, this, &CP2PManager::onReceiveTChat);
+        delete Peer;
         emit firePeerRemove(CallSign);
     }
-    m_peers.clear();
 }
 
 ///
