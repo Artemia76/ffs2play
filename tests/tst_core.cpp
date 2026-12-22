@@ -30,6 +30,7 @@
 #include <QProtobufSerializer>
 #include <QTcpServer>
 #include <QTcpSocket>
+#include <QTranslator>
 #include <memory>
 
 #include <openssl/evp.h>
@@ -111,6 +112,10 @@ private slots:
     // Reply port of a peer whose router rewrites the source port (net/peerport, suite sheet 0009)
     void peerPortDecision_data();
     void peerPortDecision();
+
+    // Translation chosen for the country of the user (intl/)
+    void translationOfCountry_data();
+    void translationOfCountry();
 
     // ATC type / model of MSFS (tools/atcname)
     void atcName_data();
@@ -1396,6 +1401,30 @@ void TestCore::trajectoryStale()
     // no more datagram : stopped, without jump afterwards
     QCOMPARE(Trajectory.advance(at(6000)).Altitude, Moving);
     QCOMPARE(Trajectory.advance(at(20000)).Altitude, Moving);
+}
+
+void TestCore::translationOfCountry_data()
+{
+    QTest::addColumn<QString>("Locale");
+    QTest::addColumn<QString>("Expected");
+    QTest::newRow("France") << "fr_FR" << "Attention";
+    QTest::newRow("Canada, French") << "fr_CA" << "Attention";
+    QTest::newRow("Belgium, French") << "fr_BE" << "Attention";
+    QTest::newRow("Switzerland, French") << "fr_CH" << "Attention";
+    QTest::newRow("Canada, English") << "en_CA" << QString();
+    QTest::newRow("Spain") << "es_ES" << "Advertencia";
+    QTest::newRow("Mexico") << "es_MX" << "Advertencia";
+}
+
+void TestCore::translationOfCountry()
+{
+    QFETCH(QString, Locale);
+    QFETCH(QString, Expected);
+    QTranslator Translator;
+    // same call as main.cpp, on the files embedded in the application
+    const bool Loaded = Translator.load(QLocale(Locale), "ffs2play", "_", TRANSLATIONS_DIR);
+    QCOMPARE(Loaded, !Expected.isEmpty());
+    QCOMPARE(Translator.translate("DialogProfils", "Warning"), Expected);
 }
 
 void TestCore::peerPortDecision_data()

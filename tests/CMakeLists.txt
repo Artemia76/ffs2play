@@ -25,6 +25,8 @@ target_link_libraries(tst_core PRIVATE
     Qt6::Core Qt6::Gui Qt6::Network Qt6::Xml Qt6::Protobuf Qt6::Test ${FFS2PLAY_QT_ZIP}
     ffs2play_proto
     OpenSSL::Crypto)
+target_compile_definitions(tst_core PRIVATE TRANSLATIONS_DIR="${PROJECT_BINARY_DIR}")
+add_dependencies(tst_core ffs2play_lrelease)
 if(WIN32)
     target_link_libraries(tst_core PRIVATE ws2_32 crypt32 advapi32 user32)
 endif()
