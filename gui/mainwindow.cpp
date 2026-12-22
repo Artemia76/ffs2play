@@ -233,7 +233,7 @@ void MainWindow::onSCM_Loaded(SIM_TYPE pSimType)
     {
         case SIM_TYPE::FSX:
         {
-            ui->afFSType->setIcon(QIcon(":/gfx/p3d.png"));
+            ui->afFSType->setIcon(QIcon(":/gfx/fs.png"));
             break;
         }
         case SIM_TYPE::XPLANE:

@@ -1058,7 +1058,7 @@
   <action name="afFSType">
    <property name="icon">
     <iconset resource="../ressources.qrc">
-     <normaloff>:/gfx/p3d.png</normaloff>:/gfx/p3d.png</iconset>
+     <normaloff>:/gfx/fs.png</normaloff>:/gfx/fs.png</iconset>
    </property>
    <property name="text">
     <string>Sim Type</string>
