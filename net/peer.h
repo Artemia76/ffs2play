@@ -171,6 +171,7 @@ private:
     bool                    isCandidate(const QHostAddress& pAddress) const;
     /// Another peer has this address (players behind one public IP) : its datagrams can not be told apart by address
     bool                    sharesAddress(const QHostAddress& pAddress) const;
+    bool                    isPortOfAnotherPeer(const QHostAddress& pAddress, quint16 pPort) const;
     static QHostAddress     normalized(const QHostAddress& pAddress);
     /// Port given by the portal (compared with the Whazzup : never changed here)
     quint16                 m_port;

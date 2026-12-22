@@ -101,8 +101,10 @@ void CPeer::OnReceiveMessage(QNetworkDatagram pDatagram)
                 break;
             case PeerPort::Decision::REFUSE:
 #ifdef FFS_DEBUG
+                // every peer gets every datagram : nothing to report if it is the one of another known peer
+                if (isPortOfAnotherPeer(pDatagram.senderAddress(), SenderPort)) return;
                 m_log.log("Peer [" + m_callSign + "] : datagram from " + normalized(pDatagram.senderAddress()).toString() +
-                           " port " + QString::number(SenderPort) + " ignored : another peer has this address",
+                           " port " + QString::number(SenderPort) + " ignored : unknown port, and another peer has this address",
                            Qt::darkBlue,LEVEL_NORMAL);
 #endif
                 return;

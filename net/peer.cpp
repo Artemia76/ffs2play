@@ -135,6 +135,22 @@ bool CPeer::isCandidate(const QHostAddress& pAddress) const
 }
 
 ///
+/// \brief CPeer::isPortOfAnotherPeer
+/// \param pAddress
+/// \param pPort
+/// \return true if another peer has pAddress and uses pPort
+///
+bool CPeer::isPortOfAnotherPeer(const QHostAddress& pAddress, quint16 pPort) const
+{
+    for (const CPeer* Peer : std::as_const(peers()))
+    {
+        if ((Peer != this) && ((Peer->m_port == pPort) || (Peer->m_replyPort == pPort))
+            && Peer->isCandidate(pAddress)) return true;
+    }
+    return false;
+}
+
+///
 /// \brief CPeer::sharesAddress
 /// \param pAddress
 /// \return true if another peer has pAddress among its addresses
