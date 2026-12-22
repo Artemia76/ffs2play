@@ -125,7 +125,7 @@ void CWebManager::ConnectCallback(CHttpRequest *pRequest)
                     {
                         m_AIManagement = (AIManagement.firstChild().nodeValue().toInt()==1);
                     }
-                    m_P2P.setCallsign(m_users[m_currentUser-1].Login);
+                    m_P2P.setCallsign(currentUser().Login);
                     m_ATCTimer.start();
                     CheckWhazzup(Doc);
                     emit FireConnected();

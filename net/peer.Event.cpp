@@ -42,7 +42,10 @@ void CPeer::OnNewTCPConnection(TCPClient* pTCPClient)
             m_EP = normalized(pTCPClient->getPeerAddress());
             if (m_TCPClient!=nullptr)
             {
-                delete(m_TCPClient);
+                // Later : the previous connection may be the origin of the current signal
+                disconnect(m_TCPClient, nullptr, this, nullptr);
+                m_TCPClient->close();
+                m_TCPClient->deleteLater();
             }
             m_TCPClient = pTCPClient;
             m_TCPServer->accept(m_TCPClient);

@@ -69,6 +69,8 @@ QDataStream& operator>>(QDataStream& in, QVector<SUser>& v)
         in >> User.Login;
         in >> User.Password;
         in >> User.URL;
+        // Truncated settings : the count cannot be trusted
+        if (in.status() != QDataStream::Ok) break;
         v.append(User);
     }
     return in;

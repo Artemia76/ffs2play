@@ -141,6 +141,28 @@ void CWebManager::SaveConfig()
 }
 
 ///
+/// \brief CWebManager::currentUser
+/// \return copy of the current profile, empty if there is none (deleted during a connection)
+///
+SUser CWebManager::currentUser() const
+{
+    return m_users.value(m_currentUser-1);
+}
+
+///
+/// \brief CWebManager::InsertUser
+/// Adds a profile and keeps the current profile number on the same profile
+/// \param pIndex index of the new profile in m_users
+/// \param pUser
+///
+void CWebManager::InsertUser(int pIndex, const SUser& pUser)
+{
+    if ((pIndex<0) || (pIndex>m_users.count())) return;
+    m_users.insert(pIndex, pUser);
+    if (m_currentUser > pIndex) m_currentUser++;
+}
+
+///
 /// \brief CWebManager::RemoveUser
 /// Removes a profile and keeps the current profile number on the same profile
 /// (0 when the list becomes empty)
@@ -215,7 +237,7 @@ void CWebManager::XmlBuild (QDomDocument& pDoc, XmlCode pCode)
             QDomElement xmlHello = pDoc.createElement("hello");
             xmlRoot.appendChild(xmlHello);
             QDomElement xmlLogin = pDoc.createElement("pilotID");
-            xmlLogin.appendChild(pDoc.createTextNode(m_users[m_currentUser-1].Login));
+            xmlLogin.appendChild(pDoc.createTextNode(currentUser().Login));
             xmlHello.appendChild(xmlLogin);
             break;
         }
@@ -227,10 +249,10 @@ void CWebManager::XmlBuild (QDomDocument& pDoc, XmlCode pCode)
             xmlAES.appendChild(pDoc.createTextNode(m_sCrypted_AESKey));
             xmlVerify.appendChild(xmlAES);
             QDomElement xmlLogin = pDoc.createElement("pilotID");
-            xmlLogin.appendChild(pDoc.createTextNode(m_users[m_currentUser-1].Login));
+            xmlLogin.appendChild(pDoc.createTextNode(currentUser().Login));
             xmlVerify.appendChild(xmlLogin);
             QDomElement xmlPassword = pDoc.createElement("password");
-            xmlPassword.appendChild(pDoc.createTextNode(m_crypto.EncryptToBase64(m_users[m_currentUser-1].Password)));
+            xmlPassword.appendChild(pDoc.createTextNode(m_crypto.EncryptToBase64(currentUser().Password)));
             xmlVerify.appendChild(xmlPassword);
             QDomElement xmlPort = pDoc.createElement("port");
             xmlPort.appendChild(pDoc.createTextNode(QString::number(m_P2P.getPort())));

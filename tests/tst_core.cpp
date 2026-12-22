@@ -43,6 +43,7 @@
 #include "net/upnpclient.h"
 #include "web/caddrrequest.h"
 #include "tools/crypto.h"
+#include "tools/simple_file_parser.h"
 #include "tools/datagram.h"
 #include "tools/fgpropertylist.h"
 #include "sim/fgdatagram.h"
@@ -63,6 +64,7 @@ class TestCore : public QObject
 private slots:
     void initTestCase();
 
+    void cslParserBadLines();
     void aesRoundTrip_data();
     void aesRoundTrip();
     void aesRejectsGarbage();
@@ -206,6 +208,32 @@ void TestCore::initTestCase()
 {
     QCoreApplication::setOrganizationName("FFS2P_Tests");
     QCoreApplication::setApplicationName("tst_core");
+}
+
+///
+/// Truncated lines and accents of a CSL file : no access outside of the tokens
+///
+void TestCore::cslParserBadLines()
+{
+    QTemporaryDir Dir;
+    QVERIFY(Dir.isValid());
+    QFile File(Dir.filePath("xsb_aircraft.txt"));
+    QVERIFY(File.open(QIODevice::WriteOnly));
+    File.write("ICAO\nLIVERY A320 \"\xC3\xA9t\xC3\xA9\"\n");
+    // continuation lines longer than the buffer : cut, and the rest of the file is ignored
+    File.write((QByteArray(60000, 'a') + " \\\n").repeated(3) + "\nICAO B738\n");
+    File.close();
+    simple_file_parser Parser;
+    QVERIFY(Parser.open(File.fileName().toStdString()));
+    Parser.set_single_char_tokens(":");
+    QCOMPARE(Parser.get_next_line(), size_t(1));
+    QCOMPARE(Parser.get_token(0), std::string("ICAO"));
+    QCOMPARE(Parser.get_token(1), std::string());
+    QCOMPARE(Parser.get_token(100), std::string());
+    QCOMPARE(Parser.get_next_line(), size_t(3));
+    QCOMPARE(Parser.get_token(2), std::string("\xC3\xA9t\xC3\xA9"));
+    QCOMPARE(Parser.get_next_line(), size_t(2));
+    QCOMPARE(Parser.get_next_line(), size_t(0));
 }
 
 void TestCore::aesRoundTrip_data()

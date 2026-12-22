@@ -105,7 +105,7 @@ void simple_file_parser::set_single_char_tokens(const char* tokens)
     m_single_char_tokens[i] = false;
   if (tokens) {
     for(const char* p = tokens;*p;++p) {
-      size_t i = size_t(*p);
+      size_t i = static_cast<unsigned char>(*p); // accents are negative chars
       m_single_char_tokens[i] = true;
     }
   }
@@ -114,7 +114,7 @@ void simple_file_parser::set_single_char_tokens(const char* tokens)
 const char* simple_file_parser::get_single_char_tokens() const
 {
   const size_t cache_size = sizeof(m_single_char_tokens)/sizeof(bool);
-  static char cache[cache_size];
+  static char cache[cache_size+1];
   char* p = cache;
   for(size_t i=0;i<cache_size;++i) {
     if (m_single_char_tokens[i]) {
@@ -210,7 +210,7 @@ void simple_file_parser::add_token(char* token)
   char* cur = token;
   char* beg = token;
   for(;*cur;++cur) {
-    size_t i = size_t(*cur);
+    size_t i = static_cast<unsigned char>(*cur); // accents are negative chars
     if (m_single_char_tokens[i]) {
       char single_char_token[2] = {*cur,0};
       single_char_token[0] = *cur;
@@ -263,15 +263,17 @@ size_t simple_file_parser::get_next_line()
       // We have a serious problem here because the buffer is not
       // large enough to contain the tokens for this record. There
       // are two choices, throw an exception or generate a fatal
-      // error. For now I will generate a fatal error because these
-      // should be an incredibly unlikely event.
+      // error. FFS2Play : neither, the rest of the file is ignored
+      // (it used to call exit() and closed the whole program).
       cerr << endl
            << "ERROR:" << __FILE__ << ":" << __LINE__ << ": "
            << "Internal buffer overflow, maximum of characters per line is "
            << (m_bufsz-1) << ", found " << sz
            << " at line " << m_lineno << " in " << get_file_name()
            << endl;
-      exit(1);
+      m_ifs->setstate(ios::eofbit);
+      m_buf[0] = 0;
+      return 0;
     }
 
     // Process the line.
@@ -366,7 +368,7 @@ bool simple_file_parser::get_next_line(size_t num_tokens,
 
 bool simple_file_parser::is_token_uint(size_t i) const
 {
-  const char* p = m_tokens[i].c_str();
+  const char* p = get_token(i).c_str();
   for(;*p;p++) {
     if (*p<'0' || *p>'9')
       return false;
@@ -377,7 +379,7 @@ bool simple_file_parser::is_token_uint(size_t i) const
 
 bool simple_file_parser::is_token_int(size_t i) const
 {
-  const char* p = m_tokens[i].c_str();
+  const char* p = get_token(i).c_str();
 
   // leading '-' is okay
   if (*p!='-' && (*p<'0' || *p>'9'))

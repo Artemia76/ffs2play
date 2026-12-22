@@ -41,7 +41,7 @@ void CWebManager::Connect()
     CHttpRequest* Request = new CHttpRequest(this);
     m_log.log(tr("Connecting to server ..."));
     connect(Request, &CHttpRequest::finished, this, &CWebManager::HelloCallback,Qt::QueuedConnection);
-    Request->execute(m_users[m_currentUser-1].URL+"/action.php",SendHello);
+    Request->execute(currentUser().URL+"/action.php",SendHello);
 }
 
 ///
@@ -57,7 +57,7 @@ void CWebManager::Disconnect()
     CHttpRequest* Request = new CHttpRequest(this);
     m_log.log(tr("Disconnecting from server ..."));
     connect(Request, &CHttpRequest::finished, this, &CWebManager::LogoutCallback,Qt::QueuedConnection);
-    Request->execute(m_users[m_currentUser-1].URL+"/action.php",SendLogout);
+    Request->execute(currentUser().URL+"/action.php",SendLogout);
     m_P2P.clear();
     m_bConnected = false;
     m_portalURL.clear();
@@ -76,7 +76,7 @@ void CWebManager::SendVerify()
     XmlBuild(SendVerify, XmlCode::verify);
     CHttpRequest* Request = new CHttpRequest(this);
     connect(Request, &CHttpRequest::finished, this, &CWebManager::ConnectCallback,Qt::QueuedConnection);
-    Request->execute(m_users[m_currentUser-1].URL+"/action.php",SendVerify);
+    Request->execute(currentUser().URL+"/action.php",SendVerify);
 }
 
 ///
@@ -88,7 +88,7 @@ void CWebManager::SendLiveUpdate()
     XmlBuild(SendLiveUpdate, XmlCode::liveupdate);
     CHttpRequest* Request = new CHttpRequest(this);
     connect(Request, &CHttpRequest::finished, this, &CWebManager::LiveUpdateCallback,Qt::QueuedConnection);
-    Request->execute(m_users[m_currentUser-1].URL+"/action.php",SendLiveUpdate);
+    Request->execute(currentUser().URL+"/action.php",SendLiveUpdate);
 }
 
 ///
@@ -100,7 +100,7 @@ void CWebManager::SendATCUpdate()
     XmlBuild(SendAtcUpdate, XmlCode::atc);
     CHttpRequest* Request = new CHttpRequest(this);
     connect(Request, &CHttpRequest::finished, this, &CWebManager::ATCCallback,Qt::QueuedConnection);
-    Request->execute(m_users[m_currentUser-1].URL+"/action.php",SendAtcUpdate);
+    Request->execute(currentUser().URL+"/action.php",SendAtcUpdate);
 }
 
 ///

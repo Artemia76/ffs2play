@@ -113,6 +113,8 @@ protected:
     QVector<SUser>      m_users;
     void                SaveConfig();
     void                SetCurrentUser(int pNum);
+    SUser               currentUser() const;
+    void                InsertUser(int pIndex, const SUser& pUser);
     void                RemoveUser(int pIndex);
 
 public:

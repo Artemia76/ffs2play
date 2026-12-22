@@ -846,13 +846,13 @@ void CSCManager::OnRecvEventObjectAddremove(SIMCONNECT_RECV_EVENT_OBJECT_ADDREMO
 ///
 void CSCManager::OnRecvAssignedObjectId(SIMCONNECT_RECV_ASSIGNED_OBJECT_ID* data)
 {
-    QString Tail;
-    QHash<uint,QString>::iterator it = m_AIProcess.find(data->dwRequestID);
-    if (it != m_AIProcess.end())
+    if (m_AIProcess.contains(data->dwRequestID))
     {
+        // Removed before the signal : a slot may add or remove requests
+        const QString Tail = m_AIProcess.take(data->dwRequestID);
 #ifdef FFS_DEBUG
         m_log.log("SCManager : Receive SIMCONNECT_RECV_ASSIGNED_OBJECT_ID Request = " + QString::number(data->dwRequestID) +
-                   " , Name = " + it.value() +
+                   " , Name = " + Tail +
                    " , Object_ID = " + QString::number(data->dwObjectID),
                    Qt::darkBlue,LEVEL_NORMAL);
 #endif
@@ -864,8 +864,7 @@ void CSCManager::OnRecvAssignedObjectId(SIMCONNECT_RECV_ASSIGNED_OBJECT_ID* data
         trace("SimConnect_TransmitClientEvent");
         SimConnect_TransmitClientEvent(m_hSimConnect ,data->dwObjectID, static_cast<SIMCONNECT_CLIENT_EVENT_ID>(EVENT_ID::FREEZE_ALTITUDE), 1,SIMCONNECT_GROUP_PRIORITY_HIGHEST, SIMCONNECT_EVENT_FLAG_GROUPID_IS_PRIORITY);
         trace("SimConnect_TransmitClientEvent");*/
-        emit fireSimAICreated(it.value(),data->dwObjectID);
-        m_AIProcess.remove(data->dwRequestID);
+        emit fireSimAICreated(Tail,data->dwObjectID);
         SimConnect_RequestDataOnSimObject(m_hSimConnect, static_cast<SIMCONNECT_DATA_REQUEST_ID>(static_cast<uint>(REQUEST_ID::AI_UPDATE) + data->dwObjectID),DEFINITION_ID::AI_UPDATE,data->dwObjectID,SIMCONNECT_PERIOD_SIM_FRAME,SIMCONNECT_DATA_REQUEST_FLAG_DEFAULT,0,0,0);
         trace("SimConnect_RequestDataOnSimObject");
     }

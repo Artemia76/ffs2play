@@ -34,8 +34,9 @@ namespace
     /// Every peer, to find the ones sharing an address (sharesAddress) ; peers live in the main thread
     QList<const CPeer*>& peers()
     {
-        static QList<const CPeer*> Peers;
-        return Peers;
+        // Never destroyed : a peer may still be destroyed after the static objects, when the program exits
+        static QList<const CPeer*>* const Peers = new QList<const CPeer*>;
+        return *Peers;
     }
 }
 
