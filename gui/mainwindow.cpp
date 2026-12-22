@@ -360,7 +360,7 @@ void MainWindow::onPeerRemove(QString pCallSign)
 {
     //QList<QListWidgetItem*> item_list = ui->lwPeer->findItems(pCallSign,Qt::MatchExactly);
     //if (item_list.count()>0)
-    for (int i=0; ui->lwPeer->count();i++)
+    for (int i=0; i < ui->lwPeer->count();i++)
     {
         if (ui->lwPeer->item(i)->text()==pCallSign)
         {
