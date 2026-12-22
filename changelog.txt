@@ -1,6 +1,6 @@
 ChangeLog:
 
-2.5.5 : FFS2Play no longer closes when a pilot leaves
+2.5.6 : FFS2Play no longer closes when a pilot leaves (2.5.5 was tagged but never released)
         P2P : FFS2Play could close suddenly when the first pilot of the list left the server
         Lists reviewed in the whole program : no more access outside of a list or to a deleted object
               (profiles, pilots window, aircraft of the simulators, TCP connections)

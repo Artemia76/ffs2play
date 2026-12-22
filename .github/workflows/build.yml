@@ -9,6 +9,9 @@ on:
 
 env:
   QT_VERSION: '6.8.3'
+  # libcrypto of the arm64 disk image, Homebrew only gives the one of the runner (3.5 : long term support)
+  OPENSSL_ARM64_VERSION: '3.5.10'
+  OPENSSL_ARM64_SHA256: 809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03
 
 jobs:
   build:
@@ -34,8 +37,11 @@ jobs:
             build_preset: linux-release
             package: false
             artifact: ''
+          # built on Intel too : the arm64 runners (macos-15) are often missing, jobs cancelled before they start.
+          # An Intel Mac cannot run arm64 code : the unit tests only run in the Intel job.
           - name: macOS arm64
-            os: macos-15
+            os: macos-15-intel
+            cross_arch: arm64
             preset: macos-release
             build_preset: macos-release
             package: true
@@ -74,8 +80,37 @@ jobs:
       - name: macOS dependencies
         if: runner.os == 'macOS'
         run: |
-          brew install ninja
-          echo "OPENSSL_ROOT_DIR=$(brew --prefix openssl@3)" >> "$GITHUB_ENV"
+          command -v ninja || brew install ninja
+          if [ -z "${{ matrix.cross_arch }}" ]; then
+            echo "OPENSSL_ROOT_DIR=$(brew --prefix openssl@3)" >> "$GITHUB_ENV"
+          fi
+
+      - name: Cache OpenSSL arm64
+        if: matrix.cross_arch == 'arm64'
+        uses: actions/cache@v4
+        with:
+          path: ${{ github.workspace }}/openssl-arm64
+          key: openssl-arm64-${{ env.OPENSSL_ARM64_VERSION }}-macos12
+
+      - name: OpenSSL arm64
+        if: matrix.cross_arch == 'arm64'
+        env:
+          MACOSX_DEPLOYMENT_TARGET: '12.0'
+        run: |
+          prefix="$GITHUB_WORKSPACE/openssl-arm64"
+          if [ ! -f "$prefix/lib/libcrypto.a" ]; then
+            cd "$RUNNER_TEMP"
+            name="openssl-$OPENSSL_ARM64_VERSION"
+            curl -fsSL --retry 3 -O "https://github.com/openssl/openssl/releases/download/$name/$name.tar.gz"
+            echo "$OPENSSL_ARM64_SHA256  $name.tar.gz" | shasum -a 256 -c -
+            tar xzf "$name.tar.gz"
+            cd "$name"
+            ./Configure darwin64-arm64-cc no-shared no-tests no-apps no-docs --prefix="$prefix" --libdir=lib
+            make -j"$(sysctl -n hw.ncpu)" > make.log 2>&1 || { tail -n 40 make.log; exit 1; }
+            make install_dev > /dev/null
+          fi
+          lipo -archs "$prefix/lib/libcrypto.a" | grep -qx arm64
+          echo "OPENSSL_ROOT_DIR=$prefix" >> "$GITHUB_ENV"
 
       # The MSFS SDK license forbids publishing it : private repository, read-only deploy key (suite sheet 0006)
       - name: SimConnect SDK
@@ -104,7 +139,12 @@ jobs:
               simconnect=(-DFFS2PLAY_WITH_SIMCONNECT=OFF)
             fi
           fi
-          cmake --preset ${{ matrix.preset }} "${simconnect[@]}" 2>&1 | tee configure.log
+          cross=()
+          if [ -n "${{ matrix.cross_arch }}" ]; then
+            cross=(-DCMAKE_OSX_ARCHITECTURES=${{ matrix.cross_arch }})
+          fi
+          # ${array[@]+...} : an empty array is an error for the old bash of macOS under "set -u"
+          cmake --preset ${{ matrix.preset }} ${simconnect[@]+"${simconnect[@]}"} ${cross[@]+"${cross[@]}"} 2>&1 | tee configure.log
           rc=${PIPESTATUS[0]}
           # a release installer must have SimConnect with the MSFS 2024 API
           if [ $rc -eq 0 ] && [ "$RUNNER_OS" = Windows ] && [[ "$GITHUB_REF" == refs/tags/* ]] &&
@@ -118,6 +158,7 @@ jobs:
         run: cmake --build --preset ${{ matrix.build_preset }}
 
       - name: Test
+        if: ${{ !matrix.cross_arch }}
         run: ctest --test-dir out/build/${{ matrix.preset }} -C Release --output-on-failure
 
       - name: Package
