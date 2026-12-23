@@ -1,5 +1,9 @@
 ChangeLog:
 
+Next version :
+        French and Spanish chosen for every country of the language (Belgium, Canada, Switzerland, Mexico...), and no
+              longer only for France and Spain
+
 2.6.0 : Callsigns over MSFS 2024, smoother peers
         MSFS 2024 : callsign and distance of the pilots shown over their aircraft (P2P settings, disabled by default) ;
               the simulator must be windowed or borderless, not available in VR ; other simulators unchanged

@@ -91,7 +91,7 @@ if(Qt6_VERSION VERSION_GREATER_EQUAL 6.9)
     find_package(Qt6 REQUIRED COMPONENTS GuiPrivate)
 endif()
 set(FFS2PLAY_QT_ZIP Qt6::GuiPrivate)
-qt_standard_project_setup(I18N_SOURCE_LANGUAGE en I18N_TRANSLATED_LANGUAGES fr_FR es_ES)
+qt_standard_project_setup(I18N_SOURCE_LANGUAGE en I18N_TRANSLATED_LANGUAGES fr es)
 # qt_standard_project_setup only enables AUTOMOC / AUTOUIC : ressources.qrc needs AUTORCC
 set(CMAKE_AUTORCC ON)
 
@@ -247,9 +247,10 @@ qt_add_resources(ffs2play "style"
     PREFIX "/"
     FILES style/ffs2play.qss style/ffs2play-dark.qss)
 
-# Translations : .ts are compiled to .qm and embedded under :/i18n
+# Translations : .ts are compiled to .qm and embedded under :/i18n. Named by language, without country :
+# QTranslator finds "fr" for fr_FR, fr_CA, fr_BE..., but never "fr_FR" for fr_CA
 qt_add_translations(ffs2play
-    TS_FILES intl/ffs2play_fr_FR.ts intl/ffs2play_es_ES.ts
+    TS_FILES intl/ffs2play_fr.ts intl/ffs2play_es.ts
     RESOURCE_PREFIX "/i18n")
 
 # =======================================================================

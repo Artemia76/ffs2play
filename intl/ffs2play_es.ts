@@ -1,40 +1,40 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE TS>
-<TS version="2.1" language="fr_FR" sourcelanguage="en">
+<TS version="2.1" language="es">
 <context>
     <name>AIBaseParser</name>
     <message>
         <source>CSL folder found : </source>
-        <translation type="vanished">Dossier CSL trouvé : </translation>
+        <translation type="vanished">Carpeta CSL encontrada : </translation>
     </message>
     <message>
         <source>No CSL folder found : add it in the P2P settings</source>
-        <translation type="vanished">Aucun dossier CSL trouvé : l&apos;ajouter dans les réglages P2P</translation>
+        <translation type="vanished">Ninguna carpeta CSL encontrada : añádala en los ajustes P2P</translation>
     </message>
     <message>
         <location filename="../disk/aibaseparser.cpp" line="245"/>
         <source>Start updating aircraft database...</source>
-        <translation>Début de la mise à jour de la base de donée des avions...</translation>
+        <translation>Comenzar a actualizar la base de datos de aeronaves ...</translation>
     </message>
     <message>
         <location filename="../disk/aibaseparser.cpp" line="289"/>
         <source>End of update : </source>
-        <translation>Fin de la mise à jour : </translation>
+        <translation>Fin de la actualización : </translation>
     </message>
     <message>
         <location filename="../disk/aibaseparser.cpp" line="290"/>
         <source> aircrafts added, </source>
-        <translation> appareil ajouté, </translation>
+        <translation> aviones añadidos, </translation>
     </message>
     <message>
         <location filename="../disk/aibaseparser.cpp" line="291"/>
         <source> updated and </source>
-        <translation> mis à jour et </translation>
+        <translation> actualizado y </translation>
     </message>
     <message>
         <location filename="../disk/aibaseparser.cpp" line="291"/>
         <source> deleted.</source>
-        <translation> supprimés.</translation>
+        <translation> eliminado.</translation>
     </message>
 </context>
 <context>
@@ -42,72 +42,72 @@
     <message>
         <location filename="../gui/aireplace.ui" line="14"/>
         <source>Aircraft Replacement</source>
-        <translation>Remplacement d&apos;AI</translation>
+        <translation>Reemplazo de aviones</translation>
     </message>
     <message>
         <location filename="../gui/aireplace.ui" line="34"/>
         <source>Origin Aircraft</source>
-        <translation>Appareil d&apos;origine</translation>
+        <translation>Aviones de origen</translation>
     </message>
     <message>
         <location filename="../gui/aireplace.ui" line="65"/>
         <source>Replacement Aircraft</source>
-        <translation>Appareil de Remplacement</translation>
+        <translation>Aviones de reemplazo</translation>
     </message>
     <message>
         <location filename="../gui/aireplace.ui" line="95"/>
         <source>Filters</source>
-        <translation>Filtres</translation>
+        <translation>Filtros</translation>
     </message>
     <message>
         <location filename="../gui/aireplace.ui" line="107"/>
         <source>Editor :</source>
-        <translation>Éditeur :</translation>
+        <translation>Editor :</translation>
     </message>
     <message>
         <location filename="../gui/aireplace.ui" line="133"/>
         <source>Number of engines :</source>
-        <translation>Nombre de moteurs :</translation>
+        <translation>Numero de motores :</translation>
     </message>
     <message>
         <location filename="../gui/aireplace.ui" line="146"/>
         <source>Model :</source>
-        <translation>Modèle :</translation>
+        <translation>Modelo :</translation>
     </message>
     <message>
         <location filename="../gui/aireplace.ui" line="159"/>
         <source>Engine type :</source>
-        <translation>Type de moteur :</translation>
+        <translation>Tipo de motor :</translation>
     </message>
     <message>
         <location filename="../gui/aireplace.ui" line="172"/>
         <source>Category :</source>
-        <translation>Catégorie :</translation>
+        <translation>Categoría :</translation>
     </message>
     <message>
         <location filename="../gui/aireplace.ui" line="195"/>
         <source>Type :</source>
-        <translation>Type :</translation>
+        <translation>Tipo :</translation>
     </message>
     <message>
         <location filename="../gui/aireplace.ui" line="277"/>
         <source>Rules</source>
-        <translation>Règles</translation>
+        <translation>Reglas</translation>
     </message>
     <message>
         <location filename="../gui/aireplace.ui" line="296"/>
         <source>Source</source>
-        <translation>Source</translation>
+        <translation>Fuente</translation>
     </message>
     <message>
         <location filename="../gui/aireplace.ui" line="301"/>
         <source>Replacement</source>
-        <translation>Remplacement</translation>
+        <translation>Reemplazo</translation>
     </message>
     <message>
         <location filename="../gui/aireplace.ui" line="314"/>
         <source>Delete Rule</source>
-        <translation>Suprimer la règle</translation>
+        <translation>Eliminar regla</translation>
     </message>
 </context>
 <context>
@@ -115,27 +115,27 @@
     <message>
         <location filename="../sim/fgmanager.cpp" line="57"/>
         <source>FlightGear Module loaded</source>
-        <translation>Module FlightGear chargé</translation>
+        <translation>Módulo FlightGear cargado</translation>
     </message>
     <message>
         <location filename="../sim/fgmanager.cpp" line="67"/>
         <source>FlightGear Module unloaded</source>
-        <translation>Module FlightGear déchargé</translation>
+        <translation>Módulo FlightGear descargado</translation>
     </message>
     <message>
         <location filename="../sim/fgmanager.cpp" line="77"/>
         <source>Connecting to FlightGear ...</source>
-        <translation>Connexion à FlightGear ...</translation>
+        <translation>Conectando a FlightGear ...</translation>
     </message>
     <message>
         <location filename="../sim/fgmanager.cpp" line="83"/>
         <source>Connected to FlightGear.</source>
-        <translation>Connecté à FlightGear.</translation>
+        <translation>Conectado a FlightGear.</translation>
     </message>
     <message>
         <location filename="../sim/fgmanager.cpp" line="103"/>
         <source>Disconnected from FlightGear.</source>
-        <translation>Déconnecté de FlightGear.</translation>
+        <translation>Desconectado de FlightGear.</translation>
     </message>
 </context>
 <context>
@@ -143,48 +143,48 @@
     <message>
         <location filename="../net/p2pmanager.cpp" line="296"/>
         <source>Adding UDP port mapping failed with code </source>
-        <translation>L&apos;ajout du mapping du port UDP a échoué avec le code </translation>
+        <translation>La adición del mapeo de puertos UDP falló con el código </translation>
     </message>
     <message>
         <location filename="../net/p2pmanager.cpp" line="298"/>
         <source>Adding TCP port mappping failed with code </source>
-        <translation>L&apos;ajout du mapping du port TCP a échoué avec le code </translation>
+        <translation>La adición de asignación de puerto TCP falló con el código </translation>
     </message>
     <message>
         <location filename="../net/p2pmanager.cpp" line="227"/>
         <source>No valid Internet Gateway Device found.</source>
-        <translation>Aucune passerelle Internet valide trouvée.</translation>
+        <translation>No se encontró un dispositivo de puerta de enlace de Internet válido.</translation>
     </message>
     <message>
         <location filename="../net/p2pmanager.cpp" line="225"/>
         <source>No IGD UPNP Device found on the network !</source>
-        <translation>Aucun dispositif IGD UPNP trouvé sur le réseau !</translation>
+        <translation>¡No se ha encontrado ningún dispositivo IGD UPNP en la red!</translation>
     </message>
     <message>
         <location filename="../net/p2pmanager.cpp" line="310"/>
         <source>Delete UDP port mapping failed with code </source>
-        <translation>La suppression du mapping du port UDP a échoué avec le code </translation>
+        <translation>Error al eliminar la asignación de puertos UDP con el código </translation>
     </message>
     <message>
         <location filename="../net/p2pmanager.cpp" line="312"/>
         <source>Delete TCP port mapping failed with code </source>
-        <translation>La suppression du mapping du port TCP a échoué avec le code </translation>
+        <translation>Error al eliminar la asignación de puertos TCP con el código </translation>
     </message>
     <message>
         <location filename="../net/p2pmanager.cpp" line="409"/>
         <location filename="../net/p2pmanager.cpp" line="452"/>
         <source>Bad IP Address</source>
-        <translation>Mauvaise adresse IP</translation>
+        <translation>Dirección IP incorrecta</translation>
     </message>
     <message>
         <location filename="../net/p2pmanager.cpp" line="438"/>
         <source>User </source>
-        <translation>Utilisateur </translation>
+        <translation>Usuario </translation>
     </message>
     <message>
         <location filename="../net/p2pmanager.cpp" line="825"/>
         <source>Drop rate : </source>
-        <translation>Taux de chute : </translation>
+        <translation>Tasa de caída : </translation>
     </message>
     <message>
         <location filename="../net/p2pmanager.cpp" line="825"/>
@@ -197,67 +197,67 @@
     <message>
         <location filename="../net/peer.cpp" line="196"/>
         <source> is connected on P2P Network</source>
-        <translation> est connecté sur le réseau P2P</translation>
+        <translation> está conectado a la red P2P</translation>
     </message>
     <message>
         <location filename="../net/peer.cpp" line="225"/>
         <source> leave from P2P Network</source>
-        <translation> quitte le réseau P2P</translation>
+        <translation> saliendo de la red P2P</translation>
     </message>
 </context>
 <context>
     <name>CSCManager</name>
     <message>
         <source>FSX/Prepar3D Module loaded</source>
-        <translation type="vanished">Module FSX/Prepar3D chargé</translation>
+        <translation type="vanished">Módulo FSX / Prepar3D cargado</translation>
     </message>
     <message>
         <source>FSX/Prepar3D Module unloaded</source>
-        <translation type="vanished">Module FSX/Prepar3D déchargé</translation>
+        <translation type="vanished">Módulo FSX / Prepar3D descargado</translation>
     </message>
     <message>
         <source>Connexion to FS failed.</source>
-        <translation type="vanished">La connexion au simulateur a échoué.</translation>
+        <translation type="vanished">La conexión a FS falló.</translation>
     </message>
     <message>
         <source>Disconnected from FS.</source>
-        <translation type="vanished">Déconnecté du simulateur.</translation>
+        <translation type="vanished">Desconectado de FS.</translation>
     </message>
     <message>
         <source>Connected to simulator.</source>
-        <translation type="vanished">Connecté au simulateur.</translation>
+        <translation type="vanished">Conectado al simulador.</translation>
     </message>
     <message>
         <source>Connected to FS.</source>
-        <translation type="vanished">Connecté au simulateur.</translation>
+        <translation type="vanished">Conectado a FS.</translation>
     </message>
     <message>
         <source>Get a SimConnect exception = </source>
-        <translation type="vanished">Reçu une exception SimConnect = </translation>
+        <translation type="vanished">Obteniendo una excepción SimConnect = </translation>
     </message>
     <message>
         <source> Related method invoked = </source>
-        <translation type="vanished"> Methode en relation appelée = </translation>
+        <translation type="vanished"> Método relacionado invocado = </translation>
     </message>
     <message>
         <source> with n°</source>
-        <translation type="vanished"> avec le n°</translation>
+        <translation type="vanished"> con n°</translation>
     </message>
     <message>
         <source>Receive SIMCONNECT_RECV_ASSIGNED_OBJECT_ID with unknown request ID  = </source>
-        <translation type="vanished">Reçu un SIMCONNECT_RECV_ASSIGNED_OBJECT_ID avec un request ID inconnu = </translation>
+        <translation type="vanished">Reciba SIMCONNECT_RECV_ASSIGNED_OBJECT_ID con un ID de solicitud desconocido = </translation>
     </message>
     <message>
         <source>Send Text Failed</source>
-        <translation type="vanished">L&apos;envoi du text a échoué</translation>
+        <translation type="vanished">Error de envío de texto</translation>
     </message>
     <message>
         <source> ; Tail = </source>
-        <translation type="vanished"> ; Tail = </translation>
+        <translation type="vanished"> ; Cola = </translation>
     </message>
     <message>
         <source>Delete Aircrfaft failed</source>
-        <translation type="vanished">Supression de l&apos;appareil a échouée</translation>
+        <translation type="vanished">La supresión de la aeronave falló</translation>
     </message>
 </context>
 <context>
@@ -265,17 +265,17 @@
     <message>
         <location filename="../gui/theme.cpp" line="228"/>
         <source>Follow system</source>
-        <translation>Suivre le système</translation>
+        <translation>Seguir el sistema</translation>
     </message>
     <message>
         <location filename="../gui/theme.cpp" line="229"/>
         <source>Light</source>
-        <translation>Clair</translation>
+        <translation>Claro</translation>
     </message>
     <message>
         <location filename="../gui/theme.cpp" line="230"/>
         <source>Dark</source>
-        <translation>Sombre</translation>
+        <translation>Oscuro</translation>
     </message>
 </context>
 <context>
@@ -283,38 +283,38 @@
     <message>
         <location filename="../web/cupdatemanager.cpp" line="122"/>
         <source>Update check failed : </source>
-        <translation>Échec de la recherche de mise à jour : </translation>
+        <translation>Error al buscar actualizaciones: </translation>
     </message>
     <message>
         <location filename="../web/cupdatemanager.cpp" line="155"/>
         <source>FFS2Play %1 is available</source>
-        <translation>FFS2Play %1 est disponible</translation>
+        <translation>FFS2Play %1 está disponible</translation>
     </message>
     <message>
         <location filename="../web/cupdatemanager.cpp" line="156"/>
         <source>FFS2Play %1 is available (installed version : %2).</source>
-        <translation>FFS2Play %1 est disponible (version installée : %2).</translation>
+        <translation>FFS2Play %1 está disponible (versión instalada: %2).</translation>
     </message>
     <message>
         <location filename="../web/cupdatemanager.cpp" line="157"/>
         <location filename="../web/cupdatemanager.cpp" line="301"/>
         <source>This is a beta version.</source>
-        <translation>C&apos;est une version beta.</translation>
+        <translation>Es una versión beta.</translation>
     </message>
     <message>
         <location filename="../web/cupdatemanager.cpp" line="158"/>
         <source>Your version is no longer supported : please update it.</source>
-        <translation>Votre version n&apos;est plus prise en charge : veuillez la mettre à jour.</translation>
+        <translation>Su versión ya no es compatible: actualícela.</translation>
     </message>
     <message>
         <location filename="../web/cupdatemanager.cpp" line="160"/>
         <source>No package matches your system : the AppImage version, on the download page, works on every Linux distribution.</source>
-        <translation>Aucun paquet ne correspond à votre système : la version AppImage, sur la page de téléchargement, fonctionne sur toutes les distributions Linux.</translation>
+        <translation>Ningún paquete corresponde a su sistema: la versión AppImage, en la página de descarga, funciona en todas las distribuciones Linux.</translation>
     </message>
     <message>
         <location filename="../web/cupdatemanager.cpp" line="162"/>
         <source>This package can not be checked : download it from the release page.</source>
-        <translation>Ce paquet ne peut pas être vérifié : téléchargez-le depuis la page de la version.</translation>
+        <translation>Este paquete no se puede verificar: descárguelo desde la página de la versión.</translation>
     </message>
     <message>
         <location filename="../web/cupdatemanager.cpp" line="171"/>
@@ -323,68 +323,68 @@
         <location filename="../web/cupdatemanager.cpp" line="261"/>
         <location filename="../web/cupdatemanager.cpp" line="276"/>
         <source>FFS2Play Update</source>
-        <translation type="unfinished">Mise jour FFS2Play</translation>
+        <translation type="unfinished">Actualización de FFS2Play</translation>
     </message>
     <message>
         <location filename="../web/cupdatemanager.cpp" line="193"/>
         <source>Installing </source>
-        <translation>Installation de </translation>
+        <translation>Instalando </translation>
     </message>
     <message>
         <location filename="../web/cupdatemanager.cpp" line="207"/>
         <source>Drag FFS2Play into the Applications folder to replace the current version, then start it again. FFS2Play will now quit.</source>
-        <translation>Faites glisser FFS2Play dans le dossier Applications pour remplacer la version actuelle, puis relancez-le. FFS2Play va maintenant se fermer.</translation>
+        <translation>Arrastre FFS2Play a la carpeta Aplicaciones para reemplazar la versión actual y vuelva a iniciarlo. FFS2Play se cerrará ahora.</translation>
     </message>
     <message>
         <location filename="../web/cupdatemanager.cpp" line="225"/>
         <source>Can not replace </source>
-        <translation>Impossible de remplacer </translation>
+        <translation>No se puede reemplazar </translation>
     </message>
     <message>
         <location filename="../web/cupdatemanager.cpp" line="232"/>
         <source>The update could not be started. The package is here :
 </source>
-        <translation>La mise à jour n&apos;a pas pu être lancée. Le paquet se trouve ici :
+        <translation>No se pudo iniciar la actualización. El paquete está aquí:
 </translation>
     </message>
     <message>
         <location filename="../web/cupdatemanager.cpp" line="261"/>
         <source>The update is installed. Restart FFS2Play now ?</source>
-        <translation>La mise à jour est installée. Redémarrer FFS2Play maintenant ?</translation>
+        <translation>La actualización está instalada. ¿Reiniciar FFS2Play ahora?</translation>
     </message>
     <message>
         <location filename="../web/cupdatemanager.cpp" line="269"/>
         <source>Package installation failed : </source>
-        <translation>Échec de l&apos;installation du paquet : </translation>
+        <translation>Error al instalar el paquete: </translation>
     </message>
     <message>
         <location filename="../web/cupdatemanager.cpp" line="276"/>
         <source>The package could not be installed :
 </source>
-        <translation>Le paquet n&apos;a pas pu être installé :
+        <translation>No se pudo instalar el paquete:
 </translation>
     </message>
     <message>
         <location filename="../web/cupdatemanager.cpp" line="277"/>
         <source>The package is here :
 </source>
-        <translation>Le paquet se trouve ici :
+        <translation>El paquete está aquí:
 </translation>
     </message>
     <message>
         <location filename="../web/cupdatemanager.cpp" line="296"/>
         <source>xffs2play %1 needs FFS2Play %2 or newer : update FFS2Play first</source>
-        <translation>xffs2play %1 nécessite FFS2Play %2 ou plus récent : mettez d&apos;abord FFS2Play à jour</translation>
+        <translation>xffs2play %1 necesita FFS2Play %2 o posterior: actualice primero FFS2Play</translation>
     </message>
     <message>
         <location filename="../web/cupdatemanager.cpp" line="300"/>
         <source>The X-Plane plugin xffs2play %1 is available (installed version : %2).</source>
-        <translation>Le plugin X-Plane xffs2play %1 est disponible (version installée : %2).</translation>
+        <translation>El plugin de X-Plane xffs2play %1 está disponible (versión instalada: %2).</translation>
     </message>
     <message>
         <location filename="../web/cupdatemanager.cpp" line="302"/>
         <source>FFS2Play installs it in X-Plane as soon as X-Plane is closed.</source>
-        <translation>FFS2Play l&apos;installe dans X-Plane dès qu&apos;X-Plane est fermé.</translation>
+        <translation>FFS2Play lo instala en X-Plane en cuanto se cierre X-Plane.</translation>
     </message>
     <message>
         <location filename="../web/cupdatemanager.cpp" line="304"/>
@@ -393,47 +393,47 @@
         <location filename="../web/cupdatemanager.cpp" line="375"/>
         <location filename="../web/cupdatemanager.cpp" line="382"/>
         <source>XFFS2Play Plugin Update</source>
-        <translation type="unfinished">Mise à jour du plugin XFFS2Play</translation>
+        <translation type="unfinished">Actualización del plugin XFFS2Play</translation>
     </message>
     <message>
         <location filename="../web/cupdatemanager.cpp" line="318"/>
         <source>Close X-Plane : the new plugin will be installed when X-Plane is closed, and loaded at its next start.</source>
-        <translation>Fermez X-Plane : le nouveau plugin sera installé à la fermeture d&apos;X-Plane et chargé à son prochain démarrage.</translation>
+        <translation>Cierre X-Plane: el nuevo plugin se instalará al cerrar X-Plane y se cargará en su próximo inicio.</translation>
     </message>
     <message>
         <location filename="../web/cupdatemanager.cpp" line="348"/>
         <source>X-Plane folder where xffs2play is installed</source>
-        <translation>Dossier X-Plane où xffs2play est installé</translation>
+        <translation>Carpeta de X-Plane donde está instalado xffs2play</translation>
     </message>
     <message>
         <location filename="../web/cupdatemanager.cpp" line="353"/>
         <source>No X-Plane folder : unzip the plugin yourself in X-Plane/Resources/plugins. The package is here :
 </source>
-        <translation>Aucun dossier X-Plane : décompressez vous-même le plugin dans X-Plane/Resources/plugins. Le paquet se trouve ici :
+        <translation>No hay carpeta de X-Plane: descomprima usted mismo el plugin en X-Plane/Resources/plugins. El paquete está aquí:
 </translation>
     </message>
     <message>
         <location filename="../web/cupdatemanager.cpp" line="369"/>
         <source>xffs2play plugin installed in </source>
-        <translation>Plugin xffs2play installé dans </translation>
+        <translation>Plugin xffs2play instalado en </translation>
     </message>
     <message>
         <location filename="../web/cupdatemanager.cpp" line="376"/>
         <source>The plugin could not be installed everywhere :
 </source>
-        <translation>Le plugin n&apos;a pas pu être installé partout :
+        <translation>No se pudo instalar el plugin en todas partes:
 </translation>
     </message>
     <message>
         <location filename="../web/cupdatemanager.cpp" line="377"/>
         <source>FFS2Play will try again when X-Plane is closed.</source>
-        <translation>FFS2Play réessaiera à la fermeture d&apos;X-Plane.</translation>
+        <translation>FFS2Play lo intentará de nuevo al cerrar X-Plane.</translation>
     </message>
     <message>
         <location filename="../web/cupdatemanager.cpp" line="383"/>
         <source>The xffs2play plugin is updated in :
 </source>
-        <translation>Le plugin xffs2play est mis à jour dans :
+        <translation>El plugin xffs2play está actualizado en:
 </translation>
     </message>
 </context>
@@ -442,77 +442,77 @@
     <message>
         <location filename="../web/webmanager.Callback.cpp" line="91"/>
         <source>FFS2Play is connected on server</source>
-        <translation>FFS2Play est connecté au serveur</translation>
+        <translation>FFS2Play está conectado al servidor</translation>
     </message>
     <message>
         <location filename="../web/webmanager.Callback.cpp" line="146"/>
         <source>Connexion to server failed.</source>
-        <translation>La connexion au server a échouée.</translation>
+        <translation>La conexión al servidor falló.</translation>
     </message>
     <message>
         <source>This version of FFS2Play is legacy and does not suppported. Do you want update it ?</source>
-        <translation type="vanished">Cette version de FFS2Play est obsolète et n&apos;est plus supporté. Désirez vous la mettre à jour?</translation>
+        <translation type="vanished">Esta versión de FFS2Play es heredada y no se admite. ¿Quieres actualizarla?</translation>
     </message>
     <message>
         <source>This version of FFS2Play is not up to date. Do you want update it?</source>
-        <translation type="vanished">Cette version de FFS2Play n&apos;est pas à jour. Souhaitez vous la mettre à jour?</translation>
+        <translation type="vanished">Esta versión de FFS2Play no está actualizada. ¿Quieres actualizarla?</translation>
     </message>
     <message>
         <source>FFS2Play Update</source>
-        <translation type="vanished">Mise jour FFS2Play</translation>
+        <translation type="vanished">Actualización de FFS2Play</translation>
     </message>
     <message>
         <source>The X-Plane XFFS2Play plugin is not up to date. Do you want update it?</source>
-        <translation type="vanished">Le Plugin XFFS2Play est périmé. Souhaitez vous le mettre à jour?</translation>
+        <translation type="vanished">El plugin X-Plane XFFS2Play no está actualizado. ¿Quieres actualizarlo?</translation>
     </message>
     <message>
         <source>XFFS2Play Plugin Update</source>
-        <translation type="vanished">Mise à jour du plugin XFFS2Play</translation>
-    </message>
-    <message>
-        <location filename="../web/webmanager.Utils.cpp" line="102"/>
-        <source>Server : </source>
-        <translation>Serveur : </translation>
-    </message>
-    <message>
-        <location filename="../web/webmanager.Callback.cpp" line="52"/>
-        <source>Connection to server failed : no certificate received</source>
-        <translation>Échec de la connexion au serveur : aucun certificat reçu</translation>
-    </message>
-    <message>
-        <location filename="../web/webmanager.Callback.cpp" line="65"/>
-        <source>Connection to server failed : no response</source>
-        <translation>Échec de la connexion au serveur : aucune réponse</translation>
-    </message>
-    <message>
-        <location filename="../web/webmanager.Callback.cpp" line="290"/>
-        <source>Public IPv4 address : </source>
-        <translation>Adresse IPv4 publique : </translation>
-    </message>
-    <message>
-        <location filename="../web/webmanager.Callback.cpp" line="297"/>
-        <source>Public IPv6 address : </source>
-        <translation>Adresse IPv6 publique : </translation>
-    </message>
-    <message>
-        <location filename="../web/webmanager.cpp" line="60"/>
-        <source>Users Profils Settings is empty but default user is set. Reset of default user</source>
-        <translation>La liste des profils utilisateur est vide pourtant un utilisateur par défaut est spécifié. Remise à zéro de l&apos;utilisateur par défaut</translation>
-    </message>
-    <message>
-        <location filename="../web/webmanager.cpp" line="77"/>
-        <source>Users Profils Settings checkum error, repair setting datas</source>
-        <translation>La liste des profils d&apos;utilisateur présente une erreur de checksum, réparation des donnée</translation>
+        <translation type="vanished">Actualización del plugin XFFS2Play</translation>
     </message>
     <message>
         <location filename="../web/webmanager.Requests.cpp" line="42"/>
         <source>Connecting to server ...</source>
-        <translation>Connexion au serveur ...</translation>
+        <translation>Conectando al servidor ...</translation>
     </message>
     <message>
         <location filename="../web/webmanager.Requests.cpp" line="58"/>
         <source>Disconnecting from server ...</source>
-        <translation>Déconnexion du serveur ...</translation>
+        <translation>Desconectando del servidor ...</translation>
+    </message>
+    <message>
+        <location filename="../web/webmanager.Utils.cpp" line="102"/>
+        <source>Server : </source>
+        <translation>Servidor : </translation>
+    </message>
+    <message>
+        <location filename="../web/webmanager.Callback.cpp" line="52"/>
+        <source>Connection to server failed : no certificate received</source>
+        <translation>Error de conexión con el servidor : ningún certificado recibido</translation>
+    </message>
+    <message>
+        <location filename="../web/webmanager.Callback.cpp" line="65"/>
+        <source>Connection to server failed : no response</source>
+        <translation>Error de conexión con el servidor : sin respuesta</translation>
+    </message>
+    <message>
+        <location filename="../web/webmanager.Callback.cpp" line="290"/>
+        <source>Public IPv4 address : </source>
+        <translation>Dirección IPv4 pública : </translation>
+    </message>
+    <message>
+        <location filename="../web/webmanager.Callback.cpp" line="297"/>
+        <source>Public IPv6 address : </source>
+        <translation>Dirección IPv6 pública : </translation>
+    </message>
+    <message>
+        <location filename="../web/webmanager.cpp" line="60"/>
+        <source>Users Profils Settings is empty but default user is set. Reset of default user</source>
+        <translation>La configuración del perfil del usuario está vacía, pero el usuario predeterminado está configurado. Reiniciando el perfil de usuario predeterminado</translation>
+    </message>
+    <message>
+        <location filename="../web/webmanager.cpp" line="77"/>
+        <source>Users Profils Settings checkum error, repair setting datas</source>
+        <translation>Error de suma de comprobación de configuración de perfiles de usuarios, reparando datos de configuración</translation>
     </message>
 </context>
 <context>
@@ -520,27 +520,27 @@
     <message>
         <location filename="../sim/xpmanager.cpp" line="59"/>
         <source>XPlane Module loaded</source>
-        <translation>Le module XPlane a été chargé</translation>
+        <translation>Módulo XPlane cargado</translation>
     </message>
     <message>
         <location filename="../sim/xpmanager.cpp" line="69"/>
         <source>XPlane Module unloaded</source>
-        <translation>Le module XPlane a été déchargé</translation>
+        <translation>Módulo XPlane no se ha cargado</translation>
     </message>
     <message>
         <location filename="../sim/xpmanager.cpp" line="80"/>
         <source>Connecting to XPlane ...</source>
-        <translation>Connexion à X-Plane ...</translation>
+        <translation>Conectando a XPlane ...</translation>
     </message>
     <message>
         <location filename="../sim/xpmanager.cpp" line="98"/>
         <source>Disconnected from XPlane.</source>
-        <translation>Déconnexion de X-Plane.</translation>
+        <translation>Desconectado de XPlane.</translation>
     </message>
     <message>
         <location filename="../sim/xpmanager.cpp" line="335"/>
         <source>Connected to XPlane.</source>
-        <translation>Connecté à X-Plane.</translation>
+        <translation>Conectado a XPlane.</translation>
     </message>
     <message>
         <location filename="../sim/xpmanager.cpp" line="366"/>
@@ -550,22 +550,22 @@
     <message>
         <location filename="../sim/xpmanager.cpp" line="378"/>
         <source>DataSend Error : </source>
-        <translation>Erreur DataSend : </translation>
+        <translation>Error de envío de datos : </translation>
     </message>
     <message>
         <location filename="../sim/xpmanager.cpp" line="398"/>
         <source>Receive ADD_PEER event, failed to create object</source>
-        <translation>Réception d&apos; un événement ADD_PEER, impossible de créer l&apos;objet</translation>
+        <translation>Recibe el evento ADD_PEER, no se pudo crear el objeto</translation>
     </message>
     <message>
         <location filename="../sim/xpmanager.cpp" line="413"/>
         <source>ADD_PEER Error : </source>
-        <translation>Erreur ADD_PEER : </translation>
+        <translation>Error ADD_PEER : </translation>
     </message>
     <message>
         <location filename="../sim/xpmanager.cpp" line="433"/>
         <source>DEL_PEER Error : </source>
-        <translation>Erreur DEL_PEER : </translation>
+        <translation>Error de DEL_PEER : </translation>
     </message>
 </context>
 <context>
@@ -573,37 +573,7 @@
     <message>
         <location filename="../gui/dialogp2p.ui" line="14"/>
         <source>P2P Settings</source>
-        <translation>Paramètres P2P</translation>
-    </message>
-    <message>
-        <location filename="../gui/dialogp2p.ui" line="290"/>
-        <source>Advanced Settings</source>
-        <translation>Paramètres avancés</translation>
-    </message>
-    <message>
-        <location filename="../gui/dialogp2p.ui" line="321"/>
-        <source>mSec</source>
-        <translation>mSec</translation>
-    </message>
-    <message>
-        <location filename="../gui/dialogp2p.ui" line="26"/>
-        <source>Multiplayer</source>
-        <translation>Multijoueur</translation>
-    </message>
-    <message>
-        <location filename="../gui/dialogp2p.ui" line="164"/>
-        <source>AI Radius</source>
-        <translation>Rayon AI</translation>
-    </message>
-    <message>
-        <location filename="../gui/dialogp2p.ui" line="184"/>
-        <source>NM</source>
-        <translation>NM</translation>
-    </message>
-    <message>
-        <location filename="../gui/dialogp2p.ui" line="191"/>
-        <source>AI Limit</source>
-        <translation>Limite AI</translation>
+        <translation>Configuraciones P2P</translation>
     </message>
     <message>
         <location filename="../gui/dialogp2p.ui" line="242"/>
@@ -613,102 +583,152 @@
     <message>
         <location filename="../gui/dialogp2p.ui" line="251"/>
         <source>UPNP protocol, if your router enable it, give you the oportunity to open P2P UDP port automatically</source>
-        <translation>Le protocole uPNP, si votre routeur l&apos;autorise, vous donne la possibilité d&apos;ouvrir les ports UDP P2P automatiquement</translation>
+        <translation>El protocolo UPNP, si tiene accesi a su router y esta autorizado a hacer ajustes, este le dará la oportunidad de abrir el puerto P2P UDP automáticamente</translation>
     </message>
     <message>
         <location filename="../gui/dialogp2p.ui" line="267"/>
         <source>Enable NAT uPNP</source>
-        <translation>Autoriser le NAT uPNP</translation>
+        <translation>Habilitar NAT uPNP</translation>
+    </message>
+    <message>
+        <location filename="../gui/dialogp2p.ui" line="290"/>
+        <source>Advanced Settings</source>
+        <translation>Ajustes avanzados</translation>
     </message>
     <message>
         <location filename="../gui/dialogp2p.ui" line="298"/>
         <source>Transmit Rate</source>
-        <translation>Taux de transmission</translation>
+        <translation>Tasa de transmisión</translation>
+    </message>
+    <message>
+        <location filename="../gui/dialogp2p.ui" line="321"/>
+        <source>mSec</source>
+        <translation>mSeg</translation>
     </message>
     <message>
         <location filename="../gui/dialogp2p.ui" line="330"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;100 to 200 mSec : Fighters aircrafts&lt;br/&gt;200 to 300 mSec : Civil aircrafts&lt;br/&gt;400 msec : Liners&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;100 à 200 mSec : Avions de combat&lt;br/&gt;200 à 300 mSec : Avions de tourisme&lt;br/&gt;400 msec : Avions de ligne&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt; &lt;p&gt; 100 a 200 mSec: Aviones de combate &lt;br/&gt; 200 a 300 mSec: Aviones civiles &lt;br/&gt; 400 msec: Liners &lt;/p&gt; &lt;/body&gt; &lt;/ html &gt;</translation>
+    </message>
+    <message>
+        <location filename="../gui/dialogp2p.ui" line="26"/>
+        <source>Multiplayer</source>
+        <translation>Multijugador</translation>
     </message>
     <message>
         <location filename="../gui/dialogp2p.ui" line="232"/>
         <source>Enable TChat activity</source>
-        <translation>Autorise l&apos;activité du TChat</translation>
+        <translation>Habilitar la actividad TChat</translation>
     </message>
     <message>
         <location filename="../gui/dialogp2p.ui" line="225"/>
         <source>Enable Shadow mode</source>
-        <translation>Autoriser le mode ombre</translation>
+        <translation>Habilitar el modo Sombra</translation>
+    </message>
+    <message>
+        <location filename="../gui/dialogp2p.ui" line="164"/>
+        <source>AI Radius</source>
+        <translation>Radio AI</translation>
+    </message>
+    <message>
+        <location filename="../gui/dialogp2p.ui" line="184"/>
+        <source>NM</source>
+        <translation>Millas Nauticas</translation>
+    </message>
+    <message>
+        <location filename="../gui/dialogp2p.ui" line="191"/>
+        <source>AI Limit</source>
+        <translation>Límite de IA</translation>
     </message>
     <message>
         <location filename="../gui/dialogp2p.ui" line="207"/>
         <source>Limit the number of AI. 0 mean unlimited</source>
-        <translation>Limite du nombre d&apos;AI. 0 signifie illimité</translation>
+        <translation>Limite el número de IA. 0 significa ilimitado</translation>
     </message>
     <message>
         <location filename="../gui/dialogp2p.ui" line="34"/>
         <source>Enable displaying Callsign over aircrafts</source>
-        <translation>Autorise l&apos;affichage du pseudo</translation>
+        <translation>Habilitar la visualización de indicativos en aviones</translation>
     </message>
     <message>
         <location filename="../gui/dialogp2p.ui"/>
         <source>Callsigns drawn by FFS2Play over MSFS 2024, which must be windowed or borderless (not in VR)</source>
-        <translation>Indicatifs dessinés par FFS2Play par-dessus MSFS 2024, qui doit être en fenêtré ou plein écran sans bordure (pas en VR)</translation>
+        <translation>Indicativos dibujados por FFS2Play sobre MSFS 2024, que debe estar en ventana o en pantalla completa sin bordes (no en VR)</translation>
     </message>
     <message>
         <location filename="../gui/dialogp2p.ui"/>
         <source>Callsigns over the aircraft, up to</source>
-        <translation>Indicatifs au-dessus des avions, jusqu&apos;à</translation>
+        <translation>Indicativos sobre los aviones, hasta</translation>
     </message>
     <message>
         <location filename="../gui/dialogp2p.ui" line="37"/>
         <source>Enable Display CallSign</source>
-        <translation>Autoriser l&apos;affichage du pseudo</translation>
+        <translation>Habilitar Display del CallSign</translation>
     </message>
     <message>
         <location filename="../gui/dialogp2p.ui" line="369"/>
         <source>P2P Port</source>
-        <translation>Port P2P</translation>
+        <translation>Puerto P2P</translation>
     </message>
     <message>
         <location filename="../gui/dialogp2p.ui" line="375"/>
         <source>Port used to reach the other players. Recommended range : 49152 to 65535</source>
-        <translation>Port utilisé pour joindre les autres joueurs. Plage conseillée : 49152 à 65535</translation>
+        <translation>Puerto utilizado para conectar con los demás jugadores. Rango recomendado: 49152 a 65535</translation>
     </message>
     <message>
         <location filename="../gui/dialogp2p.ui" line="403"/>
         <source>Choose a port below 49152 only if your Internet provider does not let you open the recommended ones. Avoid 5000, 47500 and 47600, used by the simulators.</source>
-        <translation>Ne choisissez un port inférieur à 49152 que si votre fournisseur d&apos;accès ne permet pas d&apos;ouvrir ceux conseillés. Évitez 5000, 47500 et 47600, utilisés par les simulateurs.</translation>
+        <translation>Elija un puerto inferior a 49152 solo si su proveedor de Internet no permite abrir los recomendados. Evite 5000, 47500 y 47600, usados por los simuladores.</translation>
     </message>
     <message>
         <location filename="../gui/dialogp2p.ui" line="396"/>
         <source>Port : </source>
-        <translation>Port : </translation>
+        <translation>Puerto : </translation>
     </message>
     <message>
         <location filename="../gui/dialogp2p.ui" line="434"/>
         <source>Enable TCP Client</source>
-        <translation>Autoriser Client TCP</translation>
+        <translation>Habilitar TCP</translation>
+    </message>
+    <message>
+        <location filename="../gui/dialogp2p.ui" line="610"/>
+        <source>Disable auto mesh alignment for AI</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../gui/dialogp2p.ui" line="627"/>
+        <source>XPlane AI Mode:</source>
+        <translation>XPlane AI Modo:</translation>
+    </message>
+    <message>
+        <location filename="../gui/dialogp2p.ui" line="634"/>
+        <source>AI Aircrafts</source>
+        <translation>Aviones AI</translation>
+    </message>
+    <message>
+        <location filename="../gui/dialogp2p.ui" line="641"/>
+        <source>CSL Aircrafts</source>
+        <translation>Aviones CSL</translation>
     </message>
     <message>
         <location filename="../gui/dialogp2p.ui" line="343"/>
         <source>Beta Participation</source>
-        <translation>Participation aux versions beta</translation>
+        <translation>Participación a las Beta</translation>
     </message>
     <message>
         <location filename="../gui/dialogp2p.ui" line="349"/>
         <source>Check the box below to receive Beta new version notification. Beta version cannot ensure stability and bugless</source>
-        <translation>Cochez la boite pour recevoir les notification de nouvelles versions Beta. Les version Beta ne peuvent pas garantir la stabilité</translation>
+        <translation>Marque la casilla de abajo para recibir notificaciones de nuevas versiones Beta. Una versión beta puede no ser estable y pude tener bugs</translation>
     </message>
     <message>
         <location filename="../gui/dialogp2p.ui" line="359"/>
         <source>Enable Beta Notification and installation</source>
-        <translation>Autoriser les notifications et l&apos;installation des version betas</translation>
+        <translation>Habilitar notificación e instalación de nuevas Betas</translation>
     </message>
     <message>
         <location filename="../gui/dialogp2p.ui" line="452"/>
         <source>AI Folders</source>
-        <translation>Dossiers des AI</translation>
+        <translation>Carpeta de AI</translation>
     </message>
     <message>
         <location filename="../gui/dialogp2p.ui" line="503"/>
@@ -723,7 +743,7 @@
     <message>
         <location filename="../gui/dialogp2p.ui" line="556"/>
         <source>Reset Database</source>
-        <translation>Réinitialisation de la base de donnée</translation>
+        <translation>Reiniciar la base de datos</translation>
     </message>
     <message>
         <location filename="../gui/dialogp2p.ui" line="562"/>
@@ -733,57 +753,37 @@
     <message>
         <location filename="../gui/dialogp2p.ui" line="575"/>
         <source>Add here folders witch contain aircraft models on corresponding simulator. Exemple : the IVAO MTL library</source>
-        <translation>Ajouter ici les répertoires qui contiennent les models d&apos;avions du simulateur correspondant. Example : la bibliothèque IVAO MTL</translation>
+        <translation>Agregue aquí las carpetas que contienen modelos de aviones en el simulador correspondiente. Ejemplo: la biblioteca de IVAO MTL</translation>
     </message>
     <message>
         <location filename="../gui/dialogp2p.ui" line="588"/>
         <source>Miscelaneous</source>
-        <translation>Divers</translation>
+        <translation>Diversos</translation>
     </message>
     <message>
         <location filename="../gui/dialogp2p.ui" line="603"/>
         <source>Display Touch Vertical Speed</source>
-        <translation>Afficher le taux de chute</translation>
-    </message>
-    <message>
-        <location filename="../gui/dialogp2p.ui" line="610"/>
-        <source>Disable auto mesh alignment for AI</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/dialogp2p.ui" line="627"/>
-        <source>XPlane AI Mode:</source>
-        <translation>Mode AI XPlane:</translation>
-    </message>
-    <message>
-        <location filename="../gui/dialogp2p.ui" line="634"/>
-        <source>AI Aircrafts</source>
-        <translation>Appareils AI</translation>
-    </message>
-    <message>
-        <location filename="../gui/dialogp2p.ui" line="641"/>
-        <source>CSL Aircrafts</source>
-        <translation>Appareils CSL</translation>
+        <translation>Pantalla táctil de velocidad vertical</translation>
     </message>
     <message>
         <location filename="../gui/dialogp2p.ui" line="596"/>
         <source>Publish Touch Vertical Speed</source>
-        <translation>Publier le taux de chute</translation>
+        <translation>Mostrar velocidad vertical táctil</translation>
     </message>
     <message>
         <location filename="../gui/dialogp2p.ui" line="613"/>
         <source>Disable Altitude Correction</source>
-        <translation>Désactive la correction automatique d&apos;altitude</translation>
+        <translation>Deshabilitar la corrección de altitud</translation>
     </message>
     <message>
         <location filename="../gui/dialogp2p.cpp" line="492"/>
         <source>Warning</source>
-        <translation>Attention</translation>
+        <translation>Advertencia</translation>
     </message>
     <message>
         <location filename="../gui/dialogp2p.cpp" line="493"/>
         <source>This function reset all AI Database for all simulator, are you sure to continue?</source>
-        <translation>Cette fonction efface toute la base de donnée des AI, êtes vous sûre de vouloir continuer?</translation>
+        <translation>Esta función restablece todas las bases de datos de AI para todos los simuladores, ¿está seguro de continuar?</translation>
     </message>
 </context>
 <context>
@@ -791,63 +791,63 @@
     <message>
         <location filename="../gui/dialogprofils.cpp" line="125"/>
         <source>This profile is connected to the server. Disconnect before deleting it.</source>
-        <translation>Ce profil est connecté au serveur. Se déconnecter avant de le supprimer.</translation>
+        <translation>Este perfil está conectado al servidor. Desconéctese antes de eliminarlo.</translation>
     </message>
     <message>
         <location filename="../gui/dialogprofils.ui" line="20"/>
         <source>Users Profils</source>
-        <translation>Profils Utilisateurs</translation>
+        <translation>Perfiles de usuarios</translation>
     </message>
     <message>
         <location filename="../gui/dialogprofils.ui" line="38"/>
         <source>Parameters</source>
-        <translation>Paramètres</translation>
+        <translation>Parámetros</translation>
     </message>
     <message>
         <location filename="../gui/dialogprofils.ui" line="67"/>
         <source>Profil Name:</source>
-        <translation>Nom du profil:</translation>
+        <translation>Nombre del perfil:</translation>
     </message>
     <message>
         <location filename="../gui/dialogprofils.ui" line="74"/>
         <source>Login:</source>
-        <translation>Compte:</translation>
+        <translation>Iniciar sesión:</translation>
     </message>
     <message>
         <location filename="../gui/dialogprofils.ui" line="81"/>
         <source>Password:</source>
-        <translation>Mot de Passe:</translation>
+        <translation>Contraseña:</translation>
     </message>
     <message>
         <location filename="../gui/dialogprofils.ui" line="101"/>
         <source>URL:</source>
-        <translation>URL:</translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../gui/dialogprofils.ui" line="158"/>
         <source>Select a profil:</source>
-        <translation>Sélectionnez un profil:</translation>
+        <translation>Seleccione un perfil:</translation>
     </message>
     <message>
         <location filename="../gui/dialogprofils.ui" line="164"/>
         <source>Delete</source>
-        <translation>Supprimer</translation>
+        <translation>Borrar</translation>
     </message>
     <message>
         <location filename="../gui/dialogprofils.ui" line="171"/>
         <source>Add</source>
-        <translation>Ajouter</translation>
+        <translation>Añadir</translation>
     </message>
     <message>
         <location filename="../gui/dialogprofils.cpp" line="125"/>
         <location filename="../gui/dialogprofils.cpp" line="154"/>
         <source>Warning</source>
-        <translation>Attention</translation>
+        <translation>Advertencia</translation>
     </message>
     <message>
         <location filename="../gui/dialogprofils.cpp" line="155"/>
         <source>There is some modifications on selected profil. Do you want apply them?</source>
-        <translation>Il y a des modifications en cours dans le profil sélectionné. souhaitez vous les appliquer?</translation>
+        <translation>Hay algunas modificaciones en el perfil seleccionado. ¿Quieres aplicar los cambios?</translation>
     </message>
 </context>
 <context>
@@ -855,58 +855,58 @@
     <message>
         <location filename="../gui/dialogupdate.cpp" line="64"/>
         <source>No release notes.</source>
-        <translation>Aucune note de version.</translation>
+        <translation>Sin notas de versión.</translation>
     </message>
     <message>
         <location filename="../gui/dialogupdate.cpp" line="81"/>
         <source>Install</source>
-        <translation>Installer</translation>
+        <translation>Instalar</translation>
     </message>
     <message>
         <location filename="../gui/dialogupdate.cpp" line="87"/>
         <source>Release page</source>
-        <translation>Page de la version</translation>
+        <translation>Página de la versión</translation>
     </message>
     <message>
         <location filename="../gui/dialogupdate.cpp" line="87"/>
         <source>Open the download page</source>
-        <translation>Ouvrir la page de téléchargement</translation>
+        <translation>Abrir la página de descarga</translation>
     </message>
     <message>
         <location filename="../gui/dialogupdate.cpp" line="93"/>
         <source>Skip this version</source>
-        <translation>Ignorer cette version</translation>
+        <translation>Omitir esta versión</translation>
     </message>
     <message>
         <location filename="../gui/dialogupdate.cpp" line="96"/>
         <source>Later</source>
-        <translation>Plus tard</translation>
+        <translation>Más tarde</translation>
     </message>
     <message>
         <location filename="../gui/dialogupdate.cpp" line="161"/>
         <location filename="../gui/dialogupdate.cpp" line="220"/>
         <source>Can not write in </source>
-        <translation>Impossible d&apos;écrire dans </translation>
+        <translation>No se puede escribir en </translation>
     </message>
     <message>
         <location filename="../gui/dialogupdate.cpp" line="175"/>
         <source>Downloading </source>
-        <translation>Téléchargement de </translation>
+        <translation>Descargando </translation>
     </message>
     <message>
         <location filename="../gui/dialogupdate.cpp" line="204"/>
         <source>Download cancelled.</source>
-        <translation>Téléchargement annulé.</translation>
+        <translation>Descarga cancelada.</translation>
     </message>
     <message>
         <location filename="../gui/dialogupdate.cpp" line="205"/>
         <source>Download failed : </source>
-        <translation>Échec du téléchargement : </translation>
+        <translation>Error de descarga: </translation>
     </message>
     <message>
         <location filename="../gui/dialogupdate.cpp" line="211"/>
         <source>The downloaded file is damaged (wrong SHA-256) : it has been deleted.</source>
-        <translation>Le fichier téléchargé est endommagé (SHA-256 incorrect) : il a été supprimé.</translation>
+        <translation>El archivo descargado está dañado (SHA-256 incorrecto): se ha eliminado.</translation>
     </message>
 </context>
 <context>
@@ -915,7 +915,7 @@
         <location filename="../disk/fgaiparser.cpp" line="154"/>
         <location filename="../disk/fgaiparser.cpp" line="243"/>
         <source>AIMapping : Error = </source>
-        <translation type="unfinished">AIMapping : Erreur = </translation>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -923,7 +923,7 @@
     <message>
         <location filename="../tools/iniparser.cpp" line="102"/>
         <source>Unable to open </source>
-        <translation>Impossible d&apos;ouvrir </translation>
+        <translation>No se puede abrir </translation>
     </message>
 </context>
 <context>
@@ -931,12 +931,12 @@
     <message>
         <location filename="../gui/mainwindow.ui" line="1076"/>
         <source>Theme</source>
-        <translation>Thème</translation>
+        <translation>Tema</translation>
     </message>
     <message>
         <location filename="../gui/mainwindow.ui" line="1079"/>
         <source>Light or dark theme</source>
-        <translation>Thème clair ou sombre</translation>
+        <translation>Tema claro u oscuro</translation>
     </message>
     <message>
         <location filename="../gui/mainwindow.ui" line="20"/>
@@ -944,178 +944,51 @@
         <translation></translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.ui" line="216"/>
-        <source>Tool Bar</source>
-        <translation>Barre d&apos;outils</translation>
-    </message>
-    <message>
-        <location filename="../gui/mainwindow.ui" line="144"/>
-        <location filename="../gui/mainwindow.ui" line="149"/>
-        <location filename="../gui/mainwindow.ui" line="564"/>
-        <location filename="../gui/mainwindow.ui" line="909"/>
-        <source>None</source>
-        <translation>Aucune</translation>
-    </message>
-    <message>
         <location filename="../gui/mainwindow.ui" line="43"/>
         <source>Peer List</source>
-        <translation>Liste des joueurs</translation>
+        <translation>Lista de pares</translation>
     </message>
     <message>
         <location filename="../gui/mainwindow.ui" line="74"/>
         <source>Mode</source>
-        <translation></translation>
+        <translation>Modo</translation>
     </message>
     <message>
-        <source>De&amp;bug Options</source>
-        <translation type="vanished">Options De&amp;bug</translation>
+        <location filename="../gui/mainwindow.ui" line="79"/>
+        <source>Remote Aircraft Name</source>
+        <translation>Nombre de la aeronave remota</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.ui" line="916"/>
-        <source>Normal</source>
-        <translation>Normal</translation>
-    </message>
-    <message>
-        <location filename="../gui/mainwindow.ui" line="923"/>
-        <source>Verbose</source>
-        <translation>Bavard</translation>
-    </message>
-    <message>
-        <location filename="../gui/mainwindow.ui" line="934"/>
-        <source>*</source>
-        <translation>*</translation>
-    </message>
-    <message>
-        <location filename="../gui/mainwindow.ui" line="939"/>
-        <source>AIMapping*</source>
-        <translation>AIMapping*</translation>
-    </message>
-    <message>
-        <location filename="../gui/mainwindow.ui" line="949"/>
-        <source>HttpRequest*</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../gui/mainwindow.ui" line="954"/>
-        <source>P2PManager*</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../gui/mainwindow.ui" line="959"/>
-        <source>Peer*</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../gui/mainwindow.ui" line="964"/>
-        <source>UDPServer*</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../gui/mainwindow.ui" line="969"/>
-        <source>TCPServer*</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../gui/mainwindow.ui" line="974"/>
-        <source>TCPClient*</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../gui/mainwindow.ui" line="979"/>
-        <source>SCManager*</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../gui/mainwindow.ui" line="984"/>
-        <source>XPManager*</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../gui/mainwindow.ui" line="994"/>
-        <source>WEBManager*</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../gui/mainwindow.ui" line="294"/>
-        <source>Title</source>
-        <translation>Titre</translation>
-    </message>
-    <message>
-        <location filename="../gui/mainwindow.ui" line="246"/>
-        <source>Tchat Zone</source>
-        <translation>Zone de discussion</translation>
-    </message>
-    <message>
-        <location filename="../gui/mainwindow.ui" line="277"/>
-        <source>SIM Variables</source>
-        <translation>Variables du Simulateur</translation>
-    </message>
-    <message>
-        <location filename="../gui/mainwindow.ui" line="299"/>
-        <source>Type</source>
-        <translation>Type</translation>
-    </message>
-    <message>
-        <location filename="../gui/mainwindow.ui" line="304"/>
-        <source>Model</source>
-        <translation>Modèle</translation>
-    </message>
-    <message>
-        <location filename="../gui/mainwindow.ui" line="309"/>
-        <source>Category</source>
-        <translation>Catégorie</translation>
-    </message>
-    <message>
-        <location filename="../gui/mainwindow.ui" line="314"/>
-        <source>Phase</source>
-        <translation></translation>
+        <location filename="../gui/mainwindow.ui" line="84"/>
+        <source>ICAO Model</source>
+        <translation>ICAO Modelo</translation>
     </message>
     <message>
         <location filename="../gui/mainwindow.ui" line="89"/>
         <location filename="../gui/mainwindow.ui" line="319"/>
         <source>Altitude</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../gui/mainwindow.ui" line="324"/>
-        <source>Ground Altitude</source>
-        <translation>Altitude du sol</translation>
-    </message>
-    <message>
-        <location filename="../gui/mainwindow.ui" line="329"/>
-        <source>Vertical Speed</source>
-        <translation>Vitesse verticale</translation>
+        <translation>Altitud</translation>
     </message>
     <message>
         <location filename="../gui/mainwindow.ui" line="94"/>
         <location filename="../gui/mainwindow.ui" line="334"/>
         <source>Heading</source>
-        <translation>Direction</translation>
-    </message>
-    <message>
-        <location filename="../gui/mainwindow.ui" line="79"/>
-        <source>Remote Aircraft Name</source>
-        <translation>Nom de l&apos;appareil distant</translation>
-    </message>
-    <message>
-        <location filename="../gui/mainwindow.ui" line="84"/>
-        <source>ICAO Model</source>
-        <translation>Model OACI</translation>
+        <translation>Rumbo</translation>
     </message>
     <message>
         <location filename="../gui/mainwindow.ui" line="99"/>
         <source>Distance</source>
-        <translation></translation>
+        <translation>Distancia</translation>
     </message>
     <message>
         <location filename="../gui/mainwindow.ui" line="104"/>
         <source>Air Speed(IAS)</source>
-        <translation>Vitesse Air(IAS)</translation>
+        <translation>Velocidad indicada(IAS)</translation>
     </message>
     <message>
         <location filename="../gui/mainwindow.ui" line="109"/>
         <source>Ground Speed(GS)</source>
-        <translation>Vitesse Sol(GS)</translation>
+        <translation>Velocidad sobre el suelo (GS)</translation>
     </message>
     <message>
         <location filename="../gui/mainwindow.ui" line="114"/>
@@ -1125,7 +998,7 @@
     <message>
         <location filename="../gui/mainwindow.ui" line="119"/>
         <source>Peer Port</source>
-        <translation>Port du Peer</translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../gui/mainwindow.ui" line="124"/>
@@ -1145,7 +1018,15 @@
     <message>
         <location filename="../gui/mainwindow.ui" line="139"/>
         <source>Value</source>
-        <translation>Valeur</translation>
+        <translation>Valor</translation>
+    </message>
+    <message>
+        <location filename="../gui/mainwindow.ui" line="144"/>
+        <location filename="../gui/mainwindow.ui" line="149"/>
+        <location filename="../gui/mainwindow.ui" line="564"/>
+        <location filename="../gui/mainwindow.ui" line="909"/>
+        <source>None</source>
+        <translation>Ninguna</translation>
     </message>
     <message>
         <location filename="../gui/mainwindow.ui" line="154"/>
@@ -1195,162 +1076,204 @@
         <translation></translation>
     </message>
     <message>
-        <source>&amp;Tchat Zone</source>
-        <translation type="vanished">Zone de &amp;Tchat</translation>
+        <location filename="../gui/mainwindow.ui" line="216"/>
+        <source>Tool Bar</source>
+        <translation>Barra de herramientas</translation>
     </message>
     <message>
-        <source>SIM &amp;Variables</source>
-        <translation type="vanished">&amp;Variable du SIM</translation>
+        <location filename="../gui/mainwindow.ui" line="246"/>
+        <source>Tchat Zone</source>
+        <translation>Área de discusión</translation>
+    </message>
+    <message>
+        <location filename="../gui/mainwindow.ui" line="277"/>
+        <source>SIM Variables</source>
+        <translation>Variables del simulador</translation>
+    </message>
+    <message>
+        <location filename="../gui/mainwindow.ui" line="294"/>
+        <source>Title</source>
+        <translation>Título</translation>
+    </message>
+    <message>
+        <location filename="../gui/mainwindow.ui" line="299"/>
+        <source>Type</source>
+        <translation>Tipo</translation>
+    </message>
+    <message>
+        <location filename="../gui/mainwindow.ui" line="304"/>
+        <source>Model</source>
+        <translation>Modelo</translation>
+    </message>
+    <message>
+        <location filename="../gui/mainwindow.ui" line="309"/>
+        <source>Category</source>
+        <translation>Categoría</translation>
+    </message>
+    <message>
+        <location filename="../gui/mainwindow.ui" line="314"/>
+        <source>Phase</source>
+        <translation>Fase</translation>
+    </message>
+    <message>
+        <location filename="../gui/mainwindow.ui" line="324"/>
+        <source>Ground Altitude</source>
+        <translation>Altitud del suelo</translation>
+    </message>
+    <message>
+        <location filename="../gui/mainwindow.ui" line="329"/>
+        <source>Vertical Speed</source>
+        <translation>Velocidad vertical</translation>
     </message>
     <message>
         <location filename="../gui/mainwindow.ui" line="339"/>
         <source>Longitude</source>
-        <translation></translation>
+        <translation>Longitud</translation>
     </message>
     <message>
         <location filename="../gui/mainwindow.ui" line="344"/>
         <source>Latitude</source>
-        <translation></translation>
+        <translation>Latitud</translation>
     </message>
     <message>
         <location filename="../gui/mainwindow.ui" line="349"/>
         <source>Ground Speed</source>
-        <translation>Vitesse Sol</translation>
+        <translation>Velocidad sobre el suelo</translation>
     </message>
     <message>
         <location filename="../gui/mainwindow.ui" line="354"/>
         <source>TAS</source>
-        <translation></translation>
+        <translation>velocidad verdadera (TAS)</translation>
     </message>
     <message>
         <location filename="../gui/mainwindow.ui" line="359"/>
         <source>Total Fuel Qty</source>
-        <translation>Quantité totale de carburant</translation>
+        <translation>Cantidad total de combustible</translation>
     </message>
     <message>
         <location filename="../gui/mainwindow.ui" line="364"/>
         <source>Total Fuel Capacity</source>
-        <translation>Capacité totale de carburant</translation>
+        <translation>Capacidad total de combustible</translation>
     </message>
     <message>
         <location filename="../gui/mainwindow.ui" line="369"/>
         <source>Fuel Weight per Gallon</source>
-        <translation>Poids du carburant au Gallon</translation>
+        <translation>Peso del combustible por galón</translation>
     </message>
     <message>
         <location filename="../gui/mainwindow.ui" line="374"/>
         <source>Pitch</source>
-        <translation>Tangage</translation>
+        <translation>Cabeceo</translation>
     </message>
     <message>
         <location filename="../gui/mainwindow.ui" line="379"/>
         <source>Bank</source>
-        <translation>Roulis</translation>
+        <translation>Banco</translation>
     </message>
     <message>
         <location filename="../gui/mainwindow.ui" line="384"/>
         <source>G Force</source>
-        <translation>Force G</translation>
+        <translation>Fuerza G</translation>
     </message>
     <message>
         <location filename="../gui/mainwindow.ui" line="389"/>
         <source>Total Weight</source>
-        <translation>Poids Total</translation>
+        <translation>Peso total</translation>
     </message>
     <message>
         <location filename="../gui/mainwindow.ui" line="394"/>
         <source>Realism</source>
-        <translation>Réalisme</translation>
+        <translation>Realismo</translation>
     </message>
     <message>
         <location filename="../gui/mainwindow.ui" line="399"/>
         <source>Ambient Wind Velocity</source>
-        <translation>Vitesse du vent ambient</translation>
+        <translation>Velocidad del viento</translation>
     </message>
     <message>
         <location filename="../gui/mainwindow.ui" line="404"/>
         <source>Ambient Wind Direction</source>
-        <translation>Direction du vent ambiant</translation>
+        <translation>Dirección del viento</translation>
     </message>
     <message>
         <location filename="../gui/mainwindow.ui" line="409"/>
         <source>Ambiant Precipitation State</source>
-        <translation>Etat de la précipitation ambiante</translation>
+        <translation>Estado de precipitaciones</translation>
     </message>
     <message>
         <location filename="../gui/mainwindow.ui" line="414"/>
         <source>Sea level Pressure</source>
-        <translation>Pression au niveau de la mer</translation>
+        <translation>Presión a nivel del mar</translation>
     </message>
     <message>
         <location filename="../gui/mainwindow.ui" line="419"/>
         <source>IAS</source>
-        <translation></translation>
+        <translation>Velocidad indicada (IAS)</translation>
     </message>
     <message>
         <location filename="../gui/mainwindow.ui" line="424"/>
         <source>Elevator Position</source>
-        <translation>Position profondeur</translation>
+        <translation>Posición del elevador</translation>
     </message>
     <message>
         <location filename="../gui/mainwindow.ui" line="429"/>
         <source>Aileron Position</source>
-        <translation>Position des ailerons</translation>
+        <translation>Posición del alerón</translation>
     </message>
     <message>
         <location filename="../gui/mainwindow.ui" line="434"/>
         <source>Rudder Position</source>
-        <translation>Position de la dérive</translation>
+        <translation>Posición del timón</translation>
     </message>
     <message>
         <location filename="../gui/mainwindow.ui" line="439"/>
         <source>Simulation Rate</source>
-        <translation>Vitesse de simulation</translation>
+        <translation>Tasa de simulación</translation>
     </message>
     <message>
         <location filename="../gui/mainwindow.ui" line="444"/>
         <source>Exit 0</source>
-        <translation>Sortie 0</translation>
+        <translation>Salida 0</translation>
     </message>
     <message>
         <location filename="../gui/mainwindow.ui" line="449"/>
         <source>Exit 1</source>
-        <translation>Sortie 1</translation>
+        <translation>Salida 1</translation>
     </message>
     <message>
         <location filename="../gui/mainwindow.ui" line="454"/>
         <source>Exit 2</source>
-        <translation>Sortie 2</translation>
+        <translation>Salida 2</translation>
     </message>
     <message>
         <location filename="../gui/mainwindow.ui" line="459"/>
         <source>Exit 3</source>
-        <translation>Sortie 3</translation>
+        <translation>Salida 3</translation>
     </message>
     <message>
         <location filename="../gui/mainwindow.ui" line="464"/>
         <source>Parking Brake</source>
-        <translation>Frein de parking</translation>
+        <translation>Freno de mano</translation>
     </message>
     <message>
         <location filename="../gui/mainwindow.ui" line="469"/>
         <source>Throttle 0</source>
-        <translation></translation>
+        <translation>Acelerador 0</translation>
     </message>
     <message>
         <location filename="../gui/mainwindow.ui" line="474"/>
         <source>Throttle 1</source>
-        <translation></translation>
+        <translation>Mando de gas 1</translation>
     </message>
     <message>
         <location filename="../gui/mainwindow.ui" line="479"/>
         <source>Throttle 2</source>
-        <translation></translation>
+        <translation>mando de gas 2</translation>
     </message>
     <message>
         <location filename="../gui/mainwindow.ui" line="484"/>
         <source>Throttle 3</source>
-        <translation></translation>
+        <translation>mando de gas 3</translation>
     </message>
     <message>
         <location filename="../gui/mainwindow.ui" line="489"/>
@@ -1380,57 +1303,122 @@
     <message>
         <location filename="../gui/mainwindow.ui" line="514"/>
         <source>State Engine 1</source>
-        <translation></translation>
+        <translatorcomment>Estado del motor 1</translatorcomment>
+        <translation>Motor de estado 1</translation>
     </message>
     <message>
         <location filename="../gui/mainwindow.ui" line="519"/>
         <source>State Engine 2</source>
-        <translation></translation>
+        <translation>Estado del motor 2</translation>
     </message>
     <message>
         <location filename="../gui/mainwindow.ui" line="524"/>
         <source>State Engine 3</source>
-        <translation></translation>
+        <translation>Estado del motor 3</translation>
     </message>
     <message>
         <location filename="../gui/mainwindow.ui" line="529"/>
         <source>State Engine 4</source>
-        <translation></translation>
+        <translation>Estado del motor 4</translation>
     </message>
     <message>
         <location filename="../gui/mainwindow.ui" line="534"/>
         <source>Flaps Index</source>
-        <translation></translation>
+        <translation>Indice de Flaps</translation>
     </message>
     <message>
         <location filename="../gui/mainwindow.ui" line="539"/>
         <source>Squawk Mode</source>
-        <translation>Mode Transpondeur</translation>
+        <translation>Modo transpondedor</translation>
     </message>
     <message>
         <location filename="../gui/mainwindow.ui" line="544"/>
         <source>Squawk Code</source>
-        <translation>Code Transpondeur</translation>
+        <translation>Código de transpondedor</translation>
     </message>
     <message>
         <location filename="../gui/mainwindow.ui" line="549"/>
         <source>Data</source>
-        <translation>Données</translation>
+        <translation>Datos</translation>
     </message>
     <message>
         <location filename="../gui/mainwindow.ui" line="835"/>
         <source>Log</source>
-        <translation>Log</translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../gui/mainwindow.ui" line="893"/>
         <source>Debug Options</source>
-        <translation>Options de débogage</translation>
+        <translation>Opciones de Debug</translation>
+    </message>
+    <message>
+        <source>De&amp;bug Options</source>
+        <translation type="vanished">Opciones de De&amp;bug</translation>
+    </message>
+    <message>
+        <location filename="../gui/mainwindow.ui" line="916"/>
+        <source>Normal</source>
+        <translation></translation>
+    </message>
+    <message>
+        <location filename="../gui/mainwindow.ui" line="923"/>
+        <source>Verbose</source>
+        <translation>Verboso</translation>
+    </message>
+    <message>
+        <location filename="../gui/mainwindow.ui" line="934"/>
+        <source>*</source>
+        <translation></translation>
+    </message>
+    <message>
+        <location filename="../gui/mainwindow.ui" line="939"/>
+        <source>AIMapping*</source>
+        <translation></translation>
     </message>
     <message>
         <location filename="../gui/mainwindow.ui" line="944"/>
         <source>Analyzer*</source>
-        <translation>Analyzer*</translation>
+        <translation></translation>
+    </message>
+    <message>
+        <location filename="../gui/mainwindow.ui" line="949"/>
+        <source>HttpRequest*</source>
+        <translation></translation>
+    </message>
+    <message>
+        <location filename="../gui/mainwindow.ui" line="954"/>
+        <source>P2PManager*</source>
+        <translation></translation>
+    </message>
+    <message>
+        <location filename="../gui/mainwindow.ui" line="959"/>
+        <source>Peer*</source>
+        <translation></translation>
+    </message>
+    <message>
+        <location filename="../gui/mainwindow.ui" line="964"/>
+        <source>UDPServer*</source>
+        <translation></translation>
+    </message>
+    <message>
+        <location filename="../gui/mainwindow.ui" line="969"/>
+        <source>TCPServer*</source>
+        <translation></translation>
+    </message>
+    <message>
+        <location filename="../gui/mainwindow.ui" line="974"/>
+        <source>TCPClient*</source>
+        <translation></translation>
+    </message>
+    <message>
+        <location filename="../gui/mainwindow.ui" line="979"/>
+        <source>SCManager*</source>
+        <translation></translation>
+    </message>
+    <message>
+        <location filename="../gui/mainwindow.ui" line="984"/>
+        <source>XPManager*</source>
+        <translation></translation>
     </message>
     <message>
         <location filename="../gui/mainwindow.ui" line="989"/>
@@ -1438,83 +1426,89 @@
         <translation></translation>
     </message>
     <message>
+        <location filename="../gui/mainwindow.ui" line="994"/>
+        <source>WEBManager*</source>
+        <translation></translation>
+    </message>
+    <message>
         <location filename="../gui/mainwindow.ui" line="1009"/>
         <location filename="../gui/mainwindow.ui" line="1012"/>
         <source>Connect to Sim</source>
-        <translation>Connection au Simulateur</translation>
+        <translation>Conectarse a sim</translation>
     </message>
     <message>
         <location filename="../gui/mainwindow.ui" line="1022"/>
         <location filename="../gui/mainwindow.ui" line="1025"/>
         <source>Connect to web server</source>
         <extracomment>Connexion au serveur</extracomment>
-        <translation>Connection au serveur Web</translation>
+        <translatorcomment>Conexión al servidor</translatorcomment>
+        <translation>Conectar al servidor web</translation>
     </message>
     <message>
         <location filename="../gui/mainwindow.ui" line="1034"/>
         <source>Help</source>
-        <translation>Aide</translation>
+        <translation>Ayuda</translation>
+    </message>
+    <message>
+        <location filename="../gui/mainwindow.ui" line="1043"/>
+        <source>Profil</source>
+        <translation>Perfil</translation>
     </message>
     <message>
         <location filename="../gui/mainwindow.ui" line="1052"/>
         <location filename="../gui/mainwindow.ui" line="1055"/>
         <source>P2P Settings</source>
-        <translation>Paramètres P2P</translation>
+        <translation>Configuraciones P2P</translation>
     </message>
     <message>
         <location filename="../gui/mainwindow.ui" line="1064"/>
         <source>Sim Type</source>
-        <translation>Type de simulateur</translation>
+        <translation>Tipo sim</translation>
     </message>
     <message>
         <location filename="../gui/mainwindow.ui" line="1067"/>
         <source>Choose Sim to use</source>
-        <translation>Choisissez le type de simulateur à utiliser</translation>
-    </message>
-    <message>
-        <location filename="../gui/mainwindow.ui" line="1043"/>
-        <source>Profil</source>
-        <translation>Profil</translation>
-    </message>
-    <message>
-        <location filename="../gui/mainwindow.cpp" line="92"/>
-        <source>Welcome to FFS2Play</source>
-        <translation>Bienvenue sur FFS2Play</translation>
-    </message>
-    <message>
-        <location filename="../gui/mainwindow.cpp" line="285"/>
-        <source>Simulator Aircraft Folder</source>
-        <translation>Dossier des appareils du Simulateur</translation>
-    </message>
-    <message>
-        <location filename="../gui/mainwindow.cpp" line="285"/>
-        <source>at least one folder is not configured for your simulator. Do you want add the path location now?</source>
-        <translation>au moins un dossier n&apos;est pas configuré pour votre simulateur. Voulez vous en ajouter un maintenant?</translation>
+        <translation>Elige Sim a utilizar</translation>
     </message>
     <message>
         <location filename="../gui/mainwindow.GuiEvents.cpp" line="82"/>
         <source>About</source>
-        <translation>A Propos</translation>
+        <translation>Acerca de</translation>
     </message>
     <message>
         <location filename="../gui/mainwindow.GuiEvents.cpp" line="263"/>
         <source>Clear</source>
-        <translation>Vider</translation>
+        <translation>Borrar</translation>
     </message>
     <message>
         <location filename="../gui/mainwindow.GuiEvents.cpp" line="264"/>
         <source>Save</source>
-        <translation>Sauvegarder</translation>
+        <translation>Guardar</translation>
     </message>
     <message>
         <location filename="../gui/mainwindow.GuiEvents.cpp" line="286"/>
         <source>Web File (*.htm *.html)</source>
-        <translation>Fichier Web (*.htm *.html)</translation>
+        <translation>Archivo web (* .htm * .html)</translation>
     </message>
     <message>
         <location filename="../gui/mainwindow.GuiEvents.cpp" line="296"/>
         <source>An Error occur while opening </source>
-        <translation>Une erreur est survenue lors de l&apos;ouverture de </translation>
+        <translation>Ocurre un error al abrir </translation>
+    </message>
+    <message>
+        <location filename="../gui/mainwindow.cpp" line="92"/>
+        <source>Welcome to FFS2Play</source>
+        <translation>Bienvenido a FFS2Play</translation>
+    </message>
+    <message>
+        <location filename="../gui/mainwindow.cpp" line="285"/>
+        <source>Simulator Aircraft Folder</source>
+        <translation>Carpeta de aviones simulador</translation>
+    </message>
+    <message>
+        <location filename="../gui/mainwindow.cpp" line="285"/>
+        <source>at least one folder is not configured for your simulator. Do you want add the path location now?</source>
+        <translation>Al menos una carpeta no está configurada para su simulador. ¿Quieres añadir la ubicación de la ruta ahora?</translation>
     </message>
 </context>
 <context>
@@ -1522,53 +1516,49 @@
     <message>
         <location filename="../disk/pluginpackage.cpp" line="64"/>
         <source>Invalid path in the plugin package : </source>
-        <translation>Chemin invalide dans le paquet du plugin : </translation>
+        <translation>Ruta no válida en el paquete del plugin: </translation>
     </message>
     <message>
         <location filename="../disk/pluginpackage.cpp" line="72"/>
         <source>Can not create the folder </source>
-        <translation>Impossible de créer le dossier </translation>
+        <translation>No se puede crear la carpeta </translation>
     </message>
     <message>
         <location filename="../disk/pluginpackage.cpp" line="82"/>
         <source>Can not write the file </source>
-        <translation>Impossible d&apos;écrire le fichier </translation>
+        <translation>No se puede escribir el archivo </translation>
     </message>
     <message>
         <location filename="../disk/pluginpackage.cpp" line="89"/>
         <source>The package does not contain the xffs2play folder</source>
-        <translation>Le paquet ne contient pas le dossier xffs2play</translation>
+        <translation>El paquete no contiene la carpeta xffs2play</translation>
     </message>
     <message>
         <location filename="../disk/pluginpackage.cpp" line="108"/>
         <source>Can not read the plugin package </source>
-        <translation>Impossible de lire le paquet du plugin </translation>
+        <translation>No se puede leer el paquete del plugin </translation>
     </message>
     <message>
         <location filename="../disk/pluginpackage.cpp" line="125"/>
         <source>Can not remove the folder </source>
-        <translation>Impossible de supprimer le dossier </translation>
+        <translation>No se puede eliminar la carpeta </translation>
     </message>
     <message>
         <location filename="../disk/pluginpackage.cpp" line="134"/>
         <source>The plugin is in use : close X-Plane and try again</source>
-        <translation>Le plugin est en cours d&apos;utilisation : fermez X-Plane et réessayez</translation>
+        <translation>El plugin está en uso: cierre X-Plane e inténtelo de nuevo</translation>
     </message>
     <message>
         <location filename="../disk/pluginpackage.cpp" line="141"/>
         <source>Can not install the new plugin in </source>
-        <translation>Impossible d&apos;installer le nouveau plugin dans </translation>
+        <translation>No se puede instalar el nuevo plugin en </translation>
     </message>
 </context>
 <context>
     <name>SCAIParser</name>
     <message>
         <source>AIMapping : IniParser error = </source>
-        <translation type="vanished">AIMapping : erreur du IniParser = </translation>
-    </message>
-    <message>
-        <source>AIMapping : Error = </source>
-        <translation type="vanished">AIMapping : Erreur = </translation>
+        <translation type="vanished">AIMapping: IniParser error = </translation>
     </message>
 </context>
 <context>
@@ -1576,12 +1566,12 @@
     <message>
         <location filename="../disk/xpaiparser.cpp" line="217"/>
         <source>AIMapping : IniParser error = </source>
-        <translation>AIMapping : erreur du IniParser = </translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../disk/xpaiparser.cpp" line="221"/>
         <source>AIMapping : Error = </source>
-        <translation>AIMapping : Erreur = </translation>
+        <translation></translation>
     </message>
 </context>
 <context>
@@ -1589,22 +1579,22 @@
     <message>
         <location filename="../disk/xpcslparser.cpp" line="87"/>
         <source>CSL folder found : </source>
-        <translation type="unfinished">Dossier CSL trouvé : </translation>
+        <translation type="unfinished">Carpeta CSL encontrada : </translation>
     </message>
     <message>
         <location filename="../disk/xpcslparser.cpp" line="93"/>
         <source>No CSL folder found : add it in the P2P settings</source>
-        <translation type="unfinished">Aucun dossier CSL trouvé : l&apos;ajouter dans les réglages P2P</translation>
+        <translation type="unfinished">Ninguna carpeta CSL encontrada : añádala en los ajustes P2P</translation>
     </message>
     <message>
         <location filename="../disk/xpcslparser.cpp" line="211"/>
         <source>AIMapping : Error = </source>
-        <translation>AIMapping : Erreur = </translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../disk/xpcslparser.cpp" line="263"/>
         <source>AIMapping : Fail to open file = </source>
-        <translation></translation>
+        <translation>AIMapping: Fallo al abrir el archivo = </translation>
     </message>
 </context>
 <context>
@@ -1612,12 +1602,12 @@
     <message>
         <location filename="../sim/simbasemanager.cpp" line="409"/>
         <source>Disconnected from simulator.</source>
-        <translation>Déconnecté du simulateur.</translation>
+        <translation>Desconectado del simulador.</translation>
     </message>
     <message>
         <location filename="../sim/simbasemanager.cpp" line="418"/>
         <source>Connexion to simulator timed out.</source>
-        <translation>Connexion au simulateur expiré.</translation>
+        <translation>Se ha agotado el tiempo de conexión al simulador.</translation>
     </message>
 </context>
 </TS>
