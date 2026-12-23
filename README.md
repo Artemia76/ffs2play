@@ -37,6 +37,8 @@ be met: [GPLv3 licence ](https://www.gnu.org/licenses/gpl-3.0.html)
 	UPnP port mapping is built in (Qt Network), miniupnpc, Crypto++ and libprotobuf are no longer needed.
 
 1. Build on Linux
+	The releases provide .deb packages (Debian 13, Ubuntu 26.04) and one AppImage for the other distributions.
+
 	1. Native package for the running distribution (.deb, .rpm or Arch package), built against the distribution Qt
 	   (Qt >= 6.8 : Debian 13, Ubuntu 25.04, Fedora 41, openSUSE Tumbleweed, Arch Linux or newer) :
 

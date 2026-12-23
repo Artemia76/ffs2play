@@ -213,7 +213,8 @@ jobs:
             out/build/${{ matrix.preset }}/ffs2play_*.dmg
           if-no-files-found: error
 
-  # Native packages, built in a container of each distribution against its own Qt (>= 6.8).
+  # Debian and Ubuntu packages, built in a container of each distribution against its own Qt (>= 6.8).
+  # The other distributions use the AppImage ; build-package.sh still builds .rpm and Arch packages by hand.
   # Asset names are read by the portal (suite contract update-api.md) : keep build-package.sh naming.
   linux-packages:
     name: Linux package ${{ matrix.distro }}
@@ -223,22 +224,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { distro: debian-13,           image: 'debian:trixie' }
-          - { distro: ubuntu-26.04,        image: 'ubuntu:26.04' }
-          - { distro: fedora-43,           image: 'fedora:43' }
-          - { distro: fedora-44,           image: 'fedora:44' }
-          - { distro: opensuse-tumbleweed, image: 'opensuse/tumbleweed:latest' }
-          - { distro: arch,                image: 'archlinux:latest' }
+          - { distro: debian-13,    image: 'debian:trixie' }
+          - { distro: ubuntu-26.04, image: 'ubuntu:26.04' }
     steps:
       # without git, actions/checkout downloads an archive : no tags, no version
       - name: Install git
-        run: |
-          if command -v apt-get >/dev/null; then apt-get update && apt-get install -y git ca-certificates
-          elif command -v dnf >/dev/null; then dnf install -y git
-          # the image ships busybox-gawk, which conflicts with the gawk required by rpm-build
-          elif command -v zypper >/dev/null; then zypper --non-interactive install --force-resolution git tar gzip gawk
-          elif command -v pacman >/dev/null; then pacman -Syu --noconfirm git
-          fi
+        run: apt-get update && apt-get install -y git ca-certificates
 
       - uses: actions/checkout@v5
         with:
@@ -252,14 +243,7 @@ jobs:
       # the unit tests run in the Linux job above
       - name: Package
         run: |
-          if command -v makepkg >/dev/null; then
-            # makepkg refuses to run as root
-            useradd -m builder
-            chown -R builder "$GITHUB_WORKSPACE"
-            su builder -c "git config --global --add safe.directory '$GITHUB_WORKSPACE' && packaging/linux/build-package.sh --no-tests --output out/packages"
-          else
-            packaging/linux/build-package.sh --no-tests --output out/packages
-          fi
+          packaging/linux/build-package.sh --no-tests --output out/packages
           ls -l out/packages
 
       - uses: actions/upload-artifact@v5
