@@ -127,6 +127,7 @@ void simbasemanager::load(SIM_TYPE pSimType)
     connect(Connector, &SimConnector::fireSimDisconnected, this, &simbasemanager::OnSimDisconnected);
     connect(Connector, &SimConnector::fireSimTimedOut, this, &simbasemanager::OnSimTimedOut);
     connect(Connector, &SimConnector::fireSimObjectList, this, &simbasemanager::fireSimObjectList);
+    connect(Connector, &SimConnector::fireSimCamera, this, &simbasemanager::fireSimCamera);
     emit loaded(m_simType);
 }
 
@@ -243,6 +244,56 @@ bool simbasemanager::requestAircraftList()
     if (m_initialized && (m_connector!=nullptr))
         return m_connector->requestAircraftList();
     return false;
+}
+
+///
+/// \brief simbasemanager::hasCameraView
+/// \return true if the simulator gives its camera (MSFS 2024)
+///
+bool simbasemanager::hasCameraView()
+{
+    if (m_initialized && (m_connector!=nullptr))
+        return m_connector->hasCameraView();
+    return false;
+}
+
+///
+/// \brief simbasemanager::setCameraTracking
+/// \param pState true to receive fireSimCamera at each frame
+///
+void simbasemanager::setCameraTracking(bool pState)
+{
+    if (m_initialized && (m_connector!=nullptr)) m_connector->setCameraTracking(pState);
+}
+
+///
+/// \brief simbasemanager::getCallSignOverlay
+/// \return true if the callsigns are drawn over MSFS 2024
+///
+bool simbasemanager::getCallSignOverlay()
+{
+    return m_settings.value("Sim/MSFS2024CallSign", false).toBool();
+}
+
+///
+/// \brief simbasemanager::getCallSignOverlayRange
+/// \return nautical miles
+///
+int simbasemanager::getCallSignOverlayRange()
+{
+    return m_settings.value("Sim/MSFS2024CallSignRange", 10).toInt();
+}
+
+///
+/// \brief simbasemanager::setCallSignOverlay
+/// \param pState
+/// \param pRange nautical miles
+///
+void simbasemanager::setCallSignOverlay(bool pState, int pRange)
+{
+    m_settings.setValue("Sim/MSFS2024CallSign", pState);
+    m_settings.setValue("Sim/MSFS2024CallSignRange", pRange);
+    emit fireCallSignOverlayChanged();
 }
 
 ///

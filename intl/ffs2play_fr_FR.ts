@@ -651,6 +651,16 @@
         <translation>Autorise l&apos;affichage du pseudo</translation>
     </message>
     <message>
+        <location filename="../gui/dialogp2p.ui"/>
+        <source>Callsigns drawn by FFS2Play over MSFS 2024, which must be windowed or borderless (not in VR)</source>
+        <translation>Indicatifs dessinés par FFS2Play par-dessus MSFS 2024, qui doit être en fenêtré ou plein écran sans bordure (pas en VR)</translation>
+    </message>
+    <message>
+        <location filename="../gui/dialogp2p.ui"/>
+        <source>Callsigns over the aircraft, up to</source>
+        <translation>Indicatifs au-dessus des avions, jusqu&apos;à</translation>
+    </message>
+    <message>
         <location filename="../gui/dialogp2p.ui" line="37"/>
         <source>Enable Display CallSign</source>
         <translation>Autoriser l&apos;affichage du pseudo</translation>

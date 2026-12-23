@@ -651,6 +651,16 @@
         <translation>Habilitar la visualización de indicativos en aviones</translation>
     </message>
     <message>
+        <location filename="../gui/dialogp2p.ui"/>
+        <source>Callsigns drawn by FFS2Play over MSFS 2024, which must be windowed or borderless (not in VR)</source>
+        <translation>Indicativos dibujados por FFS2Play sobre MSFS 2024, que debe estar en ventana o en pantalla completa sin bordes (no en VR)</translation>
+    </message>
+    <message>
+        <location filename="../gui/dialogp2p.ui"/>
+        <source>Callsigns over the aircraft, up to</source>
+        <translation>Indicativos sobre los aviones, hasta</translation>
+    </message>
+    <message>
         <location filename="../gui/dialogp2p.ui" line="37"/>
         <source>Enable Display CallSign</source>
         <translation>Habilitar Display del CallSign</translation>

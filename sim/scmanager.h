@@ -34,6 +34,7 @@
 #include <QDateTime>
 #include <QWinEventNotifier>
 #include <QTimer>
+#include <QElapsedTimer>
 #include <QSet>
 #include <memory>
 
@@ -148,6 +149,7 @@ enum class REQUEST_ID
     AIRCRAFT_LIST,
     HELICOPTER_LIST,
     BALLOON_LIST,
+    CAMERA_STATE,
     AI_CREATE = 0x100000,
     AI_UPDATE = 0x200000,
 };
@@ -175,7 +177,8 @@ enum DEFINITION_ID
     IS_SLEW_ACTIVE,
     AI_MOVE,
     AI_UPDATE,
-    AI_INIT
+    AI_INIT,
+    CAMERA_STATE
 };
 
 /// <summary>
@@ -322,6 +325,21 @@ private:
     void                    endAircraftList(bool pComplete);
 #endif
 
+#ifdef SIMCONNECT_MSFS2024_CAMERA
+    /// Camera of MSFS 2024 : asked at each frame while someone needs it
+    bool                    m_cameraTracking = false;
+    /// Waiting for the answer to the last request
+    bool                    m_cameraPending = false;
+    bool                    m_cameraRefused = false;
+    DWORD                   m_cameraSendID = 0;
+    QElapsedTimer           m_cameraTimer;
+    /// The simulator shows a flight, not a menu
+    bool                    m_cameraInFlight = false;
+
+    void                    requestCamera();
+    void                    OnRecvCameraData(SIMCONNECT_RECV_CAMERA_DATA* data);
+#endif
+
     void                    InitSimConnect();
     void                    OnRecvOpen (SIMCONNECT_RECV_OPEN* data);
     void                    OnRecvQuit (SIMCONNECT_RECV* data);
@@ -349,6 +367,10 @@ protected:
     void                    sendOptions() override {}
     void                    sendCallSignColor() override {}
     bool                    requestAircraftList() override;
+#ifdef SIMCONNECT_MSFS2024_CAMERA
+    bool                    hasCameraView() override;
+    void                    setCameraTracking(bool pState) override;
+#endif
 };
 
 #endif // SIMCONNECT_H

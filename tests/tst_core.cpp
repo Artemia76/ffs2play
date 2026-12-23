@@ -30,7 +30,10 @@
 #include <QProtobufSerializer>
 #include <QTcpServer>
 #include <QTcpSocket>
+#include <QLineF>
+#include <cmath>
 #include <memory>
+#include <numbers>
 
 #include <openssl/evp.h>
 #include <openssl/pem.h>
@@ -46,6 +49,7 @@
 #include "tools/simple_file_parser.h"
 #include "tools/datagram.h"
 #include "tools/fgpropertylist.h"
+#include "sim/cameraview.h"
 #include "sim/fgdatagram.h"
 #include "tools/calculation.h"
 #include "tools/atcname.h"
@@ -99,6 +103,10 @@ private slots:
     void fgDatagramProperties();
     void fgDatagramVelocity();
     void fgDatagramAirDataRoundTrip();
+
+    // Callsigns drawn over MSFS 2024 (sim/cameraview)
+    void cameraSight_data();
+    void cameraSight();
 
     // Displayed trajectory of a peer (net/trajectory)
     void trajectorySmooth_data();
@@ -1427,6 +1435,61 @@ void TestCore::peerPortDecision()
     QFETCH(bool, Shared);
     QFETCH(int, Expected);
     QCOMPARE(int(PeerPort::decide(quint16(Announced), quint16(Reply), quint16(Sender), Shared)), Expected);
+}
+
+void TestCore::cameraSight_data()
+{
+    // Place : metres to the east, to the north and up from the camera ; view of 2000 x 1000 pixels
+    QTest::addColumn<double>("East");
+    QTest::addColumn<double>("North");
+    QTest::addColumn<double>("Up");
+    QTest::addColumn<double>("Heading");
+    QTest::addColumn<double>("Pitch");
+    QTest::addColumn<double>("Bank");
+    QTest::addColumn<double>("Fov");
+    QTest::addColumn<bool>("Visible");
+    QTest::addColumn<QPointF>("Expected");
+    QTest::newRow("ahead") << 0. << 100. << 0. << 0. << 0. << 0. << 90. << true << QPointF(1000, 500);
+    QTest::newRow("looking east") << 100. << 0. << 0. << 90. << 0. << 0. << 90. << true << QPointF(1000, 500);
+    QTest::newRow("negative heading") << -100. << 0. << 0. << -90. << 0. << 0. << 90. << true << QPointF(1000, 500);
+    QTest::newRow("to the right") << 50. << 100. << 0. << 0. << 0. << 0. << 90. << true << QPointF(1250, 500);
+    QTest::newRow("above") << 0. << 100. << 50. << 0. << 0. << 0. << 90. << true << QPointF(1000, 250);
+    QTest::newRow("looking up") << 0. << 100. << 100. << 0. << 45. << 0. << 90. << true << QPointF(1000, 500);
+    QTest::newRow("banked to the right") << 50. << 100. << 0. << 0. << 0. << 90. << 90. << true << QPointF(1000, 250);
+    QTest::newRow("zoomed twice") << 50. << 100. << 0. << 0. << 0. << 0. << 53.130102 << true << QPointF(1500, 500);
+    QTest::newRow("behind") << 0. << -100. << 0. << 0. << 0. << 0. << 90. << false << QPointF();
+    QTest::newRow("out of the view") << 300. << 100. << 0. << 0. << 0. << 0. << 90. << false << QPointF();
+    QTest::newRow("no field of view") << 0. << 100. << 0. << 0. << 0. << 0. << 0. << false << QPointF();
+}
+
+void TestCore::cameraSight()
+{
+    QFETCH(double, East);
+    QFETCH(double, North);
+    QFETCH(double, Up);
+    QFETCH(double, Heading);
+    QFETCH(double, Pitch);
+    QFETCH(double, Bank);
+    QFETCH(double, Fov);
+    QFETCH(bool, Visible);
+    QFETCH(QPointF, Expected);
+    CameraView Camera;
+    // on the equator, across the 180th meridian
+    Camera.Longitude = 179.9999;
+    Camera.Altitude = 1000;
+    Camera.Heading = Heading;
+    Camera.Pitch = Pitch;
+    Camera.Bank = Bank;
+    Camera.Fov = Fov;
+    const double Degree = 6371000.0 * std::numbers::pi / 180.0;
+    double Longitude = Camera.Longitude + East / Degree;
+    if (Longitude > 180) Longitude -= 360;
+    const auto Sight = ::cameraSight(Camera, North / Degree, Longitude, 1000 + Up, QSizeF(2000, 1000));
+    QCOMPARE(Sight.has_value(), Visible);
+    if (!Visible) return;
+    QVERIFY2(QLineF(Sight->Position, Expected).length() < 0.1,
+             qPrintable(QString("%1 %2").arg(Sight->Position.x()).arg(Sight->Position.y())));
+    QVERIFY(qAbs(Sight->Distance - std::sqrt(East * East + North * North + Up * Up)) < 0.01);
 }
 
 QTEST_GUILESS_MAIN(TestCore)

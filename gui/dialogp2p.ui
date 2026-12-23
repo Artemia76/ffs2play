@@ -219,6 +219,37 @@
         </item>
        </layout>
       </item>
+      <item row="4" column="0">
+       <layout class="QHBoxLayout" name="hlCallSignOverlay">
+        <item>
+         <widget class="QCheckBox" name="cbCallSignOverlay">
+          <property name="toolTip">
+           <string>Callsigns drawn by FFS2Play over MSFS 2024, which must be windowed or borderless (not in VR)</string>
+          </property>
+          <property name="text">
+           <string>Callsigns over the aircraft, up to</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QSpinBox" name="numCallSignOverlay">
+          <property name="minimum">
+           <number>1</number>
+          </property>
+          <property name="maximum">
+           <number>40</number>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLabel" name="label_CallSignOverlay">
+          <property name="text">
+           <string>NM</string>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </item>
       <item row="0" column="0">
        <widget class="QCheckBox" name="cbShadow">
         <property name="text">

@@ -87,6 +87,15 @@ DialogP2P::DialogP2P(QWidget *parent)
     ui->cbEnableCallsign->setChecked(m_SimManager.getOption(DisplayCallSign));
     ui->cbDisableAltCorr->setChecked(m_SimManager.getOption(DisableAltCorr));
     ui->numAIRadius->setValue(m_P2PManager.getAIRadius());
+    ui->cbCallSignOverlay->setChecked(m_SimManager.getCallSignOverlay());
+    ui->numCallSignOverlay->setValue(m_SimManager.getCallSignOverlayRange());
+    connect(ui->cbCallSignOverlay, &QCheckBox::toggled, this, &DialogP2P::checkIfChanged);
+    connect(ui->numCallSignOverlay, &QSpinBox::valueChanged, this, &DialogP2P::checkIfChanged);
+    // MSFS 2024 only
+    const bool CameraView = m_SimManager.hasCameraView();
+    ui->cbCallSignOverlay->setVisible(CameraView);
+    ui->numCallSignOverlay->setVisible(CameraView);
+    ui->label_CallSignOverlay->setVisible(CameraView);
     ui->numAILimit->setValue(m_P2PManager.getAILimit());
     ui->numP2PTx->setValue(m_P2PManager.getTxRate());
 #ifndef FFS_DEBUG
@@ -219,6 +228,11 @@ void DialogP2P::applyChangedItem()
     {
         m_SimManager.setOptionChange(DisableAltCorr, ui->cbDisableAltCorr->isChecked());
     }
+    if ((ui->cbCallSignOverlay->isChecked() != m_SimManager.getCallSignOverlay()) ||
+        (ui->numCallSignOverlay->value() != m_SimManager.getCallSignOverlayRange()))
+    {
+        m_SimManager.setCallSignOverlay(ui->cbCallSignOverlay->isChecked(), ui->numCallSignOverlay->value());
+    }
     if (ui->cbDropRateDisp->isChecked() != m_P2PManager.getDropRateDisplay())
     {
         m_P2PManager.setDropRateDisplay(ui->cbDropRateDisp->isChecked());
@@ -324,6 +338,11 @@ void DialogP2P::checkIfChanged()
         m_changed = true;
     }
     if (ui->cbDisableAltCorr->isChecked() != m_SimManager.getOption(DisableAltCorr))
+    {
+        m_changed = true;
+    }
+    if ((ui->cbCallSignOverlay->isChecked() != m_SimManager.getCallSignOverlay()) ||
+        (ui->numCallSignOverlay->value() != m_SimManager.getCallSignOverlayRange()))
     {
         m_changed = true;
     }
