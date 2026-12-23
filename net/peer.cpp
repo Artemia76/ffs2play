@@ -229,7 +229,7 @@ void CPeer::Start()
     m_version = 0;
     m_spawned = 0;
     //m_Refresh = false;
-    m_miniPing = milliseconds(1000);
+    m_clock.reset();
     //m_PredictiveTime = 1000;
     m_settings.beginGroup("P2P");
     if (m_settings.value("P2PInfoEnable", true).toBool())

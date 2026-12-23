@@ -43,6 +43,8 @@ namespace
     const double    OFFSET_SMOOTHING_MS = 2000;
     /// Beyond, an older datagram means that the clock of the sender was changed
     const double    CLOCK_CHANGE_MS = 2000;
+    /// Pings compared to measure the clock of the peer
+    const seconds   CLOCK_WINDOW(60);
     /// Without datagram, the aircraft stops
     const double    STALE_MS = 5000;
 
@@ -77,6 +79,31 @@ namespace
     {
         return pField.Angle ? std::remainder(pTo - pFrom, 360.0) : pTo - pFrom;
     }
+}
+
+///
+/// \brief CClockMeasure::reset
+/// Peer disconnected, or its clock was changed
+///
+void CClockMeasure::reset()
+{
+    m_measures.clear();
+}
+
+///
+/// \brief CClockMeasure::add
+/// \param pLatency half of the ping
+/// \param pOffset local clock - clock of the peer, measured by this ping
+/// \param pNow
+/// \return offset of the shortest ping of the last minute
+///
+timespan CClockMeasure::add(timespan pLatency, timespan pOffset, monotonic pNow)
+{
+    while (!m_measures.empty() && (pNow - m_measures.front().Time > CLOCK_WINDOW)) m_measures.pop_front();
+    // an older and longer ping will never be the best one again
+    while (!m_measures.empty() && (m_measures.back().Latency >= pLatency)) m_measures.pop_back();
+    m_measures.push_back({ pNow, pLatency, pOffset });
+    return m_measures.front().Offset;
 }
 
 ///

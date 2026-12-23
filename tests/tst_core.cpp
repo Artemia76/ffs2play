@@ -109,6 +109,7 @@ private slots:
     void cameraSight();
 
     // Displayed trajectory of a peer (net/trajectory)
+    void clockMeasure();
     void trajectorySmooth_data();
     void trajectorySmooth();
     void trajectoryLateDatagram();
@@ -1260,6 +1261,32 @@ namespace
     using steady = CTrajectory::monotonic;
     steady at(double pMs) { return steady(duration_cast<steady::duration>(duration<double, std::milli>(pMs))); }
     datetime wall(double pMs) { return datetime(milliseconds(1700000000000LL + std::llround(pMs))); }
+}
+
+void TestCore::clockMeasure()
+{
+    CClockMeasure Clock;
+    // drift of 50 ppm during one hour, a ping every 5 s of 20 to 60 ms, exact when it is the shortest
+    double Worst = 0;
+    quint32 Seed = 1;
+    for (int Second = 0; Second <= 3600; Second += 5)
+    {
+        Seed = Seed * 1103515245u + 12345u;
+        const int Extra = (Second == 0) ? 0 : static_cast<int>((Seed >> 16) % 40);
+        const double Real = 1000 + Second * 0.05;
+        const timespan Used = Clock.add(milliseconds(20 + Extra), milliseconds(std::llround(Real) + Extra / 2), at(Second * 1000.0));
+        Worst = std::max(Worst, std::fabs(static_cast<double>(Used.count()) - Real));
+    }
+    QVERIFY2(Worst < 12, qPrintable(QString::number(Worst)));
+
+    // a single very long ping changes nothing
+    Clock.reset();
+    QCOMPARE(Clock.add(milliseconds(20), milliseconds(500), at(0)), milliseconds(500));
+    QCOMPARE(Clock.add(milliseconds(900), milliseconds(1300), at(5000)), milliseconds(500));
+    QCOMPARE(Clock.add(milliseconds(21), milliseconds(502), at(10000)), milliseconds(500));
+    // longer network path : used once the old measures are forgotten, even beyond one second
+    for (int Time = 15000; Time <= 70000; Time += 5000) Clock.add(milliseconds(1200), milliseconds(510), at(Time));
+    QCOMPARE(Clock.add(milliseconds(1200), milliseconds(511), at(75000)), milliseconds(511));
 }
 
 void TestCore::trajectorySmooth_data()

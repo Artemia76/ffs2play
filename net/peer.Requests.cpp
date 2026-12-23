@@ -125,7 +125,7 @@ void CPeer::sendPing()
         if ((m_PeerMode == UDP) && (m_candidates.count() > 1)) m_EP.clear();
         // its router may give another port next time : learnt again from its next datagram
         m_replyPort = m_port;
-        m_miniPing = milliseconds(1000);
+        m_clock.reset();
         m_trajectory.reset();
         spawnAI(false);
     }

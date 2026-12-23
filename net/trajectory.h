@@ -49,6 +49,31 @@ struct TrajectoryPoint
 };
 
 ///
+/// \brief Clock of a peer, measured with its PING / PONG
+/// The shortest ping gives the best measure, but only the recent ones are compared :
+/// the clocks of two computers drift, and the network path may become longer
+///
+class CClockMeasure
+{
+public:
+    using monotonic = std::chrono::steady_clock::time_point;
+
+    void                    reset();
+    /// \return offset (local clock - clock of the peer) of the best recent measure
+    timespan                add(timespan pLatency, timespan pOffset, monotonic pNow);
+
+private:
+    struct Measure
+    {
+        monotonic           Time;
+        timespan            Latency;
+        timespan            Offset;
+    };
+    /// Latencies in ascending order : the best measure first
+    std::deque<Measure>     m_measures;
+};
+
+///
 /// \brief CTrajectory
 /// The displayed aircraft moves in straight line to the position predicted three
 /// datagrams ahead. The target is computed again at each datagram.

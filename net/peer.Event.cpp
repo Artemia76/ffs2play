@@ -145,11 +145,8 @@ void CPeer::OnReceiveMessage(QNetworkDatagram pDatagram)
             quint64 Time;
             stream >> Time;
             datetime TimePong = fromTimeStamp(Time);
-            if (m_miniPing > m_latence)
-            {
-                m_trajectory.setClockOffset(duration_cast<milliseconds> (curr_time - m_latence - TimePong));
-                m_miniPing = m_latence;
-            }
+            const timespan Offset = duration_cast<milliseconds> (curr_time - m_latence - TimePong);
+            m_trajectory.setClockOffset(m_clock.add(m_latence, Offset, steady_clock::now()));
             if (!m_onLine)
             {
 #ifdef FFS_DEBUG
@@ -209,7 +206,7 @@ void CPeer::OnReceiveMessage(QNetworkDatagram pDatagram)
                     m_data = NewData;
                     m_data.TimeStamp = m_trajectory.lastPointTime();
                     // clock of the peer changed : offset measured again at the next PONG
-                    if (Res == CTrajectory::Result::RESTARTED) m_miniPing = milliseconds(1000);
+                    if (Res == CTrajectory::Result::RESTARTED) m_clock.reset();
                     if (m_spawned==4) m_spawned++;
                     m_refreshRate = curr_time - m_lastData;
                     m_lastData = curr_time;
