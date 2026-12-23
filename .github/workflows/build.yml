@@ -2,7 +2,8 @@ name: Build
 
 on:
   push:
-    branches: [ master ]
+    # master only moves to a commit already built on beta, or to a tagged fix : not built twice
+    branches: [ beta ]
     tags: [ '*.*.*' ]
   pull_request:
   workflow_dispatch:
@@ -311,22 +312,27 @@ jobs:
           pattern: release-*
           merge-multiple: true
 
-      # Tags are numeric (version read by CMake) : a beta is an annotated tag whose message contains [beta]
-      # (git tag -a 2.6.0 -m "[beta] ..."). The portal offers a prerelease to beta clients only.
+      # The branch that contains the tag gives the channel : master = release, beta only = prerelease, which the
+      # portal offers to the beta clients only. A validated beta becomes the release without a new build :
+      # master moves to the tag and the prerelease box is cleared (suite sheet 0014).
       - name: Channel
         id: channel
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$GITHUB_REF_NAME" --jq 'select(.object.type == "tag") | .object.sha')
-          message=""
-          if [ -n "$sha" ]; then
-            message=$(gh api "repos/$GITHUB_REPOSITORY/git/tags/$sha" --jq .message)
-          fi
-          if grep -q -i '\[beta\]' <<< "$message"; then
+          contains() {
+            case "$(gh api "repos/$GITHUB_REPOSITORY/compare/$1...$GITHUB_SHA" --jq .status)" in
+              identical|behind) return 0 ;;
+            esac
+            return 1
+          }
+          if contains master; then
+            echo "prerelease=false" >> "$GITHUB_OUTPUT"
+          elif contains beta; then
             echo "prerelease=true" >> "$GITHUB_OUTPUT"
           else
-            echo "prerelease=false" >> "$GITHUB_OUTPUT"
+            echo "::error title=Channel::the tag is neither on master nor on beta : nothing published"
+            exit 1
           fi
 
       # published at once : the portal offers it to the clients within 10 minutes (suite contract update-api.md)
