@@ -10,5 +10,6 @@ and are distributed under the same licence as FFS2Play (GPLv3).
 
 `signal_0.png` to `signal_3.png` (signal bars) come from earlier versions; their origin is not documented.
 
-"P3D", "XP" and "FG" only name the supported simulators (Prepar3D, X-Plane, FlightGear). These names
+"FS", "XP" and "FG" only name the supported simulators (Microsoft Flight Simulator family and Prepar3D,
+X-Plane, FlightGear). These names
 belong to their respective owners; no official logo is used.
