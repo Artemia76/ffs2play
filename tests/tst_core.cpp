@@ -144,6 +144,7 @@ private slots:
     void updateInstallCommand();
     void updateSha256();
     void updateIsNewer();
+    void updateSkipName();
     void updateQuery();
     void pluginPackageInstall();
     void pluginPackageRejected();
@@ -1166,6 +1167,19 @@ void TestCore::updateIsNewer()
     QVERIFY(!UpdateInfo::isNewer("2.4.3", "2.4.3"));
     // the major version is compared too (bug of the former check)
     QVERIFY(!UpdateInfo::isNewer("2.9.0", "3.0.0"));
+}
+
+void TestCore::updateSkipName()
+{
+    SUpdateInfo Info;
+    Info.Version = "2.7.0";
+    Info.Prerelease = true;
+    const QString Beta = UpdateInfo::skipName(Info);
+    // the beta becomes the release : same version, offered again
+    Info.Prerelease = false;
+    QVERIFY(UpdateInfo::skipName(Info) != Beta);
+    // same value as before 2.7.0 : a version skipped with an older FFS2Play stays skipped
+    QCOMPARE(UpdateInfo::skipName(Info), QString("2.7.0"));
 }
 
 void TestCore::updateQuery()

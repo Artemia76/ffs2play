@@ -119,7 +119,7 @@ QString CUpdateManager::downloadDir() const
 
 bool CUpdateManager::isSkipped(const SUpdateInfo& pInfo)
 {
-    return !pInfo.Mandatory && m_settings.value("Update/Skipped/" + pInfo.App).toString() == pInfo.Version;
+    return !pInfo.Mandatory && m_settings.value("Update/Skipped/" + pInfo.App).toString() == UpdateInfo::skipName(pInfo);
 }
 
 ///
@@ -159,8 +159,8 @@ void CUpdateManager::checkClient()
 
 void CUpdateManager::checkPlugin(const QString& pPluginVersion)
 {
-    const bool Beta = m_settings.value("Main/Beta", false).toBool();
-    request(UpdateInfo::query("xffs2play", pPluginVersion, Beta, clientVersion()), [this, pPluginVersion](const SUpdateInfo& pInfo)
+    // the beta channel only concerns FFS2Play : one channel for the plugin
+    request(UpdateInfo::query("xffs2play", pPluginVersion, false, clientVersion()), [this, pPluginVersion](const SUpdateInfo& pInfo)
     {
         offerPlugin(pInfo, pPluginVersion);
     });
@@ -195,7 +195,7 @@ void CUpdateManager::offerClient(const SUpdateInfo& pInfo, const QString& pInsta
     switch (Dialog.choice())
     {
     case DialogUpdate::Choice::Skip:
-        m_settings.setValue("Update/Skipped/" + pInfo.App, pInfo.Version);
+        m_settings.setValue("Update/Skipped/" + pInfo.App, UpdateInfo::skipName(pInfo));
         break;
     case DialogUpdate::Choice::Downloaded:
         installClient(Dialog.downloadedFile(), pInfo.Asset);
@@ -327,7 +327,7 @@ void CUpdateManager::offerPlugin(const SUpdateInfo& pInfo, const QString& pInsta
     m_busy = false;
     if (Dialog.choice() == DialogUpdate::Choice::Skip)
     {
-        m_settings.setValue("Update/Skipped/" + pInfo.App, pInfo.Version);
+        m_settings.setValue("Update/Skipped/" + pInfo.App, UpdateInfo::skipName(pInfo));
         return;
     }
     if (Dialog.choice() != DialogUpdate::Choice::Downloaded) return;

@@ -25,6 +25,9 @@ included in the packaging of this software. Please review the following
 information to ensure the GNU General Public License requirements will
 be met: [GPLv3 licence ](https://www.gnu.org/licenses/gpl-3.0.html)
 
+Branches : `master` holds the releases, `beta` the version being prepared (pull requests go there). A tag on `beta`
+publishes a beta version, offered to the users who enabled the beta notification in the P2P settings.
+
 1. DEPENDENCIES
 
 	- Qt : >= 6.8 with modules Core, Gui, Widgets, Network, Sql, Xml, Protobuf and Linguist tools,

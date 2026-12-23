@@ -207,6 +207,15 @@ bool UpdateInfo::checkSha256(const QString& pFile, const QString& pSha256)
     return Hash.result().toHex() == pSha256.toLower().toLatin1();
 }
 
+///
+/// \brief UpdateInfo::skipName
+/// A validated beta becomes the release under the same version number
+///
+QString UpdateInfo::skipName(const SUpdateInfo& pInfo)
+{
+    return pInfo.Prerelease ? pInfo.Version + "-beta" : pInfo.Version;
+}
+
 bool UpdateInfo::isNewer(const QString& pRemote, const QString& pLocal)
 {
     return QVersionNumber::compare(QVersionNumber::fromString(pRemote), QVersionNumber::fromString(pLocal)) > 0;

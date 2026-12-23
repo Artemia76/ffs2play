@@ -88,6 +88,8 @@ namespace UpdateInfo
     QStringList     installCommand(const QString& pFormat, const QString& pFile, bool pHasZypper);
     /// true if the SHA-256 of the file is pSha256 (hexadecimal)
     bool            checkSha256(const QString& pFile, const QString& pSha256);
+    /// Name kept by "Skip this version" : a skipped beta is offered again once it is the release
+    QString         skipName(const SUpdateInfo& pInfo);
     /// true if pRemote is newer than pLocal (M.m.p)
     bool            isNewer(const QString& pRemote, const QString& pLocal);
 }
