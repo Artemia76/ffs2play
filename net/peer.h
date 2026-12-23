@@ -208,7 +208,6 @@ private:
     double                  m_ecart;
     datetime                m_lastAIUpdate;
     bool                    m_disabled;
-    bool                    m_disableCalculation;
     bool                    m_selected;
     bool                    m_local;
     int                     m_sel_iplocal;
@@ -264,6 +263,7 @@ private:
     ///
     void                    spawnAI(bool pFlag);
     void                    refreshData();
+    bool                    usesPrediction();
     void                    updateAI();
     void                    createAI();
     void                    resetAI();

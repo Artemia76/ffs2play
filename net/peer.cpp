@@ -112,8 +112,6 @@ CPeer::CPeer(UDPServer* pUDPServer,
         // TCP needs one address : IPv6 if both peers have it, else IPv4
         if (m_EP.isNull() && !m_candidates.isEmpty()) m_EP = m_candidates.first();
     }
-    if (m_simManager.getType()!=SIM_TYPE::FSX) m_disableCalculation = true;
-    else m_disableCalculation = false;
     connect(&m_heartBeat, &QTimer::timeout, this, &CPeer::OnHeartBeat);
     connect(&m_timerCreateAI, &QTimer::timeout, this, &CPeer::OnTimerCreateAI);
     connect(m_TCPServer, &TCPServer::fireNewConnexion, this, &CPeer::OnNewTCPConnection);
@@ -350,11 +348,21 @@ TrajectoryPoint CPeer::trajectoryPoint(const CAircraftState& pState)
 }
 
 ///
+/// \brief CPeer::usesPrediction
+/// Read each time : the simulator may be changed while the peer is connected
+/// \return false with X-Plane and FlightGear, which get the raw positions
+///
+bool CPeer::usesPrediction()
+{
+    return m_simManager.getType() == SIM_TYPE::FSX;
+}
+
+///
 /// \brief CPeer::refreshData
 ///
 void CPeer::refreshData()
 {
-    if (m_disableCalculation)
+    if (!usesPrediction())
     {
         m_AIData = m_data;
         if (m_spawned >= 5)
@@ -388,7 +396,7 @@ void CPeer::refreshData()
 ///
 void CPeer::updateAI()
 {
-    if (m_disableCalculation)
+    if (!usesPrediction())
     {
         return;
     }
