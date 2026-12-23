@@ -5,6 +5,8 @@ Next version :
               the simulator must be windowed or borderless, not available in VR ; other simulators unchanged
         FSX, Prepar3D, MSFS : the aircraft of the pilots already connected stay smooth when the simulator is changed
               in FFS2Play (X-Plane or FlightGear to Flight Simulator)
+        FSX, Prepar3D, MSFS : the aircraft of the other pilots follow their turns and climbs more closely, and no longer
+              change speed at each datagram ; smoother with a short P2P interval ; clocks followed during long flights
         Simulator button : FS instead of P3D for Flight Simulator and Prepar3D
 
 2.5.6 : FFS2Play no longer closes when a pilot leaves (2.5.5 was tagged but never released)

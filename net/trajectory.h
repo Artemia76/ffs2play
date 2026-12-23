@@ -30,13 +30,14 @@
 #ifndef TRAJECTORY_H
 #define TRAJECTORY_H
 
+#include <array>
 #include <chrono>
 #include <deque>
 
 #include "tools/datetime.h"
 
 ///
-/// \brief Position and attitude (feet, degrees)
+/// \brief Position and attitude (feet, degrees), speeds sent by the peer
 ///
 struct TrajectoryPoint
 {
@@ -46,12 +47,42 @@ struct TrajectoryPoint
     double Heading = 0;
     double Pitch = 0;
     double Bank = 0;
+    /// Knots, 0 if the peer does not send it
+    double GroundSpeed = 0;
+    /// Feet per minute, 0 if the peer does not send it
+    double VerticalSpeed = 0;
+};
+
+///
+/// \brief Clock of a peer, measured with its PING / PONG
+/// The shortest ping gives the best measure, but only the recent ones are compared :
+/// the clocks of two computers drift, and the network path may become longer
+///
+class CClockMeasure
+{
+public:
+    using monotonic = std::chrono::steady_clock::time_point;
+
+    void                    reset();
+    /// \return offset (local clock - clock of the peer) of the best recent measure
+    timespan                add(timespan pLatency, timespan pOffset, monotonic pNow);
+
+private:
+    struct Measure
+    {
+        monotonic           Time;
+        timespan            Latency;
+        timespan            Offset;
+    };
+    /// Latencies in ascending order : the best measure first
+    std::deque<Measure>     m_measures;
 };
 
 ///
 /// \brief CTrajectory
-/// The displayed aircraft moves in straight line to the position predicted three
-/// datagrams ahead. The target is computed again at each datagram.
+/// The last datagrams give a model of the flight : turn at constant rate and speed,
+/// constant climb. The displayed aircraft follows it, plus a gap which vanishes : at each
+/// datagram the model changes, and the gap is set to keep the displayed position and speed.
 /// Nothing here depends on the simulator : see tests/tst_core.cpp
 ///
 class CTrajectory
@@ -87,6 +118,24 @@ private:
         datetime            Sent;
         TrajectoryPoint     Point;
     };
+    ///
+    /// \brief Value and its variation per second
+    ///
+    struct Motion
+    {
+        double              Value = 0;
+        double              Speed = 0;
+    };
+    /// North and east (metres from the last datagram), altitude (feet), heading, pitch, bank (degrees)
+    enum Axis { NORTH, EAST, ALTITUDE, HEADING, PITCH, BANK, AXES };
+    using Motions = std::array<Motion, AXES>;
+
+    void                    updateModel();
+    Motions                 model(monotonic pNow) const;
+    Motions                 displayed(monotonic pNow) const;
+    TrajectoryPoint         toPoint(const Motions& pMotions) const;
+
+    /// Datagrams of the last second, three at least
     std::deque<Sample>      m_samples;
     /// Milliseconds between the last two datagrams, at the clock of the sender
     double                  m_interval = 0;
@@ -97,9 +146,30 @@ private:
     double                  m_measuredOffset = 0;
     bool                    m_offsetKnown = false;
 
+    /// Model, from the last datagram
+    bool                    m_hasModel = false;
+    TrajectoryPoint         m_origin;
+    /// Variation per second, at the time of the last datagram
+    std::array<double, AXES> m_modelSpeed{};
+    /// Degrees per second
+    double                  m_turnRate = 0;
+    /// Milliseconds elapsed since the last datagram was sent, at m_modelTime
+    double                  m_age = 0;
+    monotonic               m_modelTime;
+
+    ///
+    /// \brief Displayed value - value of the model, at a given time
+    ///
+    struct Gap
+    {
+        Motion              Start;
+        monotonic           Time;
+    };
+    std::array<Gap, AXES>   m_gaps;
+    /// Time constant of the gaps of heading, pitch and bank (seconds)
+    double                  m_attitudeGap = 0.1;
+
     TrajectoryPoint         m_position;
-    /// Variation per millisecond
-    TrajectoryPoint         m_speed;
     monotonic               m_lastRender;
 };
 

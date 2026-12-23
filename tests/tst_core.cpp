@@ -31,9 +31,13 @@
 #include <QTcpServer>
 #include <QTcpSocket>
 #include <QLineF>
+#include <algorithm>
+#include <array>
 #include <cmath>
 #include <memory>
 #include <numbers>
+#include <numeric>
+#include <vector>
 
 #include <openssl/evp.h>
 #include <openssl/pem.h>
@@ -109,11 +113,15 @@ private slots:
     void cameraSight();
 
     // Displayed trajectory of a peer (net/trajectory)
+    void clockMeasure();
     void trajectorySmooth_data();
     void trajectorySmooth();
+    void trajectoryManoeuvre_data();
+    void trajectoryManoeuvre();
     void trajectoryLateDatagram();
     void trajectoryClockChange();
     void trajectoryAngles();
+    void trajectoryAltitudeAndJump();
     void trajectoryStale();
 
     // Reply port of a peer whose router rewrites the source port (net/peerport, suite sheet 0009)
@@ -1262,6 +1270,32 @@ namespace
     datetime wall(double pMs) { return datetime(milliseconds(1700000000000LL + std::llround(pMs))); }
 }
 
+void TestCore::clockMeasure()
+{
+    CClockMeasure Clock;
+    // drift of 50 ppm during one hour, a ping every 5 s of 20 to 60 ms, exact when it is the shortest
+    double Worst = 0;
+    quint32 Seed = 1;
+    for (int Second = 0; Second <= 3600; Second += 5)
+    {
+        Seed = Seed * 1103515245u + 12345u;
+        const int Extra = (Second == 0) ? 0 : static_cast<int>((Seed >> 16) % 40);
+        const double Real = 1000 + Second * 0.05;
+        const timespan Used = Clock.add(milliseconds(20 + Extra), milliseconds(std::llround(Real) + Extra / 2), at(Second * 1000.0));
+        Worst = std::max(Worst, std::fabs(static_cast<double>(Used.count()) - Real));
+    }
+    QVERIFY2(Worst < 12, qPrintable(QString::number(Worst)));
+
+    // a single very long ping changes nothing
+    Clock.reset();
+    QCOMPARE(Clock.add(milliseconds(20), milliseconds(500), at(0)), milliseconds(500));
+    QCOMPARE(Clock.add(milliseconds(900), milliseconds(1300), at(5000)), milliseconds(500));
+    QCOMPARE(Clock.add(milliseconds(21), milliseconds(502), at(10000)), milliseconds(500));
+    // longer network path : used once the old measures are forgotten, even beyond one second
+    for (int Time = 15000; Time <= 70000; Time += 5000) Clock.add(milliseconds(1200), milliseconds(510), at(Time));
+    QCOMPARE(Clock.add(milliseconds(1200), milliseconds(511), at(75000)), milliseconds(511));
+}
+
 void TestCore::trajectorySmooth_data()
 {
     QTest::addColumn<double>("Fps");
@@ -1335,6 +1369,179 @@ void TestCore::trajectorySmooth()
     QVERIFY2((RateMin > 0.9) && (RateMax < 1.1), qPrintable(Message));
 }
 
+namespace
+{
+    ///
+    /// \brief Real flight of a peer at 120 m/s, one state per millisecond (metres, radians)
+    ///
+    struct FlightState { double North = 0, East = 0, Up = 0, ClimbRate = 0, Heading = 0, Bank = 0; };
+    const double FLIGHT_SPEED = 120, FLIGHT_METRES_PER_DEGREE = 111120, FLIGHT_LATITUDE = 45;
+
+    std::vector<FlightState> flight(bool pTurn, bool pClimb, int pDuration)
+    {
+        const std::array<double, 6> Banks = { 0, 35, -35, 0, 20, -45 };
+        const std::array<double, 4> Climbs = { 0, 8, -8, 0 };
+        std::vector<FlightState> States;
+        FlightState S;
+        double BankDegrees = 0;
+        for (int Time = 0; Time < pDuration; Time++)
+        {
+            States.push_back(S);
+            const double Dt = 0.001;
+            // roll of 15 degrees per second at most, climb rate reached progressively
+            const double WantedBank = pTurn ? Banks[(Time / 4000) % Banks.size()] : 0;
+            BankDegrees += std::clamp((WantedBank - BankDegrees) * 2, -15.0, 15.0) * Dt;
+            S.Bank = BankDegrees * std::numbers::pi / 180;
+            S.ClimbRate += ((pClimb ? Climbs[(Time / 5000) % Climbs.size()] : 0) - S.ClimbRate) * Dt;
+            S.Heading += 9.81 * std::tan(S.Bank) / FLIGHT_SPEED * Dt;
+            S.North += FLIGHT_SPEED * std::cos(S.Heading) * Dt;
+            S.East += FLIGHT_SPEED * std::sin(S.Heading) * Dt;
+            S.Up += S.ClimbRate * Dt;
+        }
+        return States;
+    }
+
+    FlightState stateAt(const std::vector<FlightState>& pFlight, double pMs)
+    {
+        const size_t Index = static_cast<size_t>(pMs);
+        const FlightState& A = pFlight[Index];
+        const FlightState& B = pFlight[Index + 1];
+        const double Part = pMs - static_cast<double>(Index);
+        const auto Mix = [&](double FlightState::* F) { return A.*F + (B.*F - A.*F) * Part; };
+        return { Mix(&FlightState::North), Mix(&FlightState::East), Mix(&FlightState::Up),
+                 Mix(&FlightState::ClimbRate), Mix(&FlightState::Heading), Mix(&FlightState::Bank) };
+    }
+
+    double eastDegree() { return FLIGHT_METRES_PER_DEGREE * std::cos(FLIGHT_LATITUDE * std::numbers::pi / 180); }
+
+    TrajectoryPoint toPoint(const FlightState& pState, bool pSpeeds)
+    {
+        TrajectoryPoint P;
+        P.Latitude = FLIGHT_LATITUDE + pState.North / FLIGHT_METRES_PER_DEGREE;
+        P.Longitude = 2 + pState.East / eastDegree();
+        P.Altitude = 3000 + pState.Up / 0.3048;
+        P.Heading = std::fmod(pState.Heading * 180 / std::numbers::pi + 3600, 360.0);
+        P.Bank = pState.Bank * 180 / std::numbers::pi;
+        if (pSpeeds)
+        {
+            P.GroundSpeed = FLIGHT_SPEED * 3600 / 1852;
+            P.VerticalSpeed = pState.ClimbRate / 0.3048 * 60;
+        }
+        return P;
+    }
+
+    double percentile99(std::vector<double> pValues)
+    {
+        std::sort(pValues.begin(), pValues.end());
+        return pValues[pValues.size() * 99 / 100];
+    }
+}
+
+void TestCore::trajectoryManoeuvre_data()
+{
+    QTest::addColumn<bool>("Turn");
+    QTest::addColumn<bool>("Climb");
+    QTest::addColumn<int>("Interval");
+    QTest::addColumn<double>("Loss");
+    QTest::addColumn<double>("NetJitter");
+    QTest::addColumn<double>("StampJitter");
+    QTest::addColumn<bool>("Speeds");
+    QTest::addColumn<double>("MeanError");
+    QTest::addColumn<double>("SpeedJump");
+    QTest::addColumn<double>("BankError");
+    QTest::addColumn<double>("RollJump");
+
+    //                                          turn     climb    ms     loss    net     stamp   speeds   error m, speed jump m/s, bank error deg, roll jump deg/s
+    QTest::newRow("straight 200 ms")         << false << false << 200 << 0.0 <<  5.0 << 16.0 << true  <<  0.30 <<  1.00 <<  1.00 <<  1.00;
+    QTest::newRow("straight 50 ms")          << false << false <<  50 << 0.0 <<  5.0 << 16.0 << true  <<  0.20 <<  1.00 <<  1.00 <<  1.00;
+    QTest::newRow("climb 200 ms")            << false << true  << 200 << 0.0 <<  5.0 << 16.0 << true  <<  0.45 <<  1.00 <<  1.00 <<  1.00;
+    QTest::newRow("turn 200 ms exact time")  << true  << false << 200 << 0.0 <<  5.0 <<  0.0 << true  <<  0.15 <<  0.20 <<  5.50 << 10.20;
+    QTest::newRow("turn 50 ms exact time")   << true  << false <<  50 << 0.0 <<  5.0 <<  0.0 << true  <<  0.05 <<  0.10 <<  1.70 << 12.50;
+    QTest::newRow("manoeuvre 200 ms")        << true  << true  << 200 << 0.0 <<  5.0 << 16.0 << true  <<  0.45 <<  1.00 <<  5.50 << 10.20;
+    QTest::newRow("manoeuvre 100 ms")        << true  << true  << 100 << 0.0 <<  5.0 << 16.0 << true  <<  0.35 <<  1.00 <<  3.00 << 13.00;
+    QTest::newRow("manoeuvre 50 ms")         << true  << true  <<  50 << 0.0 <<  5.0 << 16.0 << true  <<  0.30 <<  1.00 <<  1.70 << 12.00;
+    QTest::newRow("200 ms, 10 % lost")       << true  << true  << 200 << 0.1 << 30.0 << 16.0 << true  <<  0.50 <<  1.00 <<  7.00 << 11.00;
+    QTest::newRow("50 ms, 10 % lost")        << true  << true  <<  50 << 0.1 << 30.0 << 16.0 << true  <<  0.35 <<  1.00 <<  2.20 << 14.00;
+    QTest::newRow("200 ms, no speed sent")   << true  << true  << 200 << 0.0 <<  5.0 << 16.0 << false <<  0.90 <<  2.50 <<  5.50 << 10.20;
+    QTest::newRow("50 ms, no speed sent")    << true  << true  <<  50 << 0.0 <<  5.0 << 16.0 << false <<  0.50 <<  2.50 <<  1.70 << 12.00;
+}
+
+///
+/// \brief Turns and climbs, datagrams lost, received late or with an inaccurate time
+///
+void TestCore::trajectoryManoeuvre()
+{
+    QFETCH(bool, Turn);
+    QFETCH(bool, Climb);
+    QFETCH(int, Interval);
+    QFETCH(double, Loss);
+    QFETCH(double, NetJitter);
+    QFETCH(double, StampJitter);
+    QFETCH(bool, Speeds);
+    QFETCH(double, MeanError);
+    QFETCH(double, SpeedJump);
+    QFETCH(double, BankError);
+    QFETCH(double, RollJump);
+    const int Duration = 60000;
+    const double Latency = 40, Frame = 1000.0 / 60;
+    const std::vector<FlightState> Flight = flight(Turn, Climb, Duration + 1000);
+    quint32 Seed = 1;
+    const auto Random = [&]() { Seed = Seed * 1103515245u + 12345u; return ((Seed >> 16) & 0x7fff) / 32768.0; };
+
+    struct Datagram { double Arrival, Stamp; FlightState State; };
+    std::vector<Datagram> Datagrams;
+    for (int Sent = 0; Sent < Duration; Sent += Interval)
+    {
+        const double Lost = Random(), Net = Random(), Stamp = Random();
+        if (Lost < Loss) continue;
+        Datagrams.push_back({ Sent + Latency + Net * NetJitter, Sent + (Stamp - 0.5) * StampJitter, Flight[static_cast<size_t>(Sent)] });
+    }
+    std::stable_sort(Datagrams.begin(), Datagrams.end(), [](const Datagram& A, const Datagram& B) { return A.Arrival < B.Arrival; });
+
+    CTrajectory Trajectory;
+    Trajectory.setClockOffset(milliseconds(0));
+    std::vector<double> Errors, Jumps, Banks, Rolls;
+    std::array<std::array<double, 3>, 3> Last{};
+    std::array<double, 3> LastBank{};
+    size_t Next = 0;
+    bool Started = false;
+    for (double Time = Frame; Time < Duration; Time += Frame)
+    {
+        for (; (Next < Datagrams.size()) && (Datagrams[Next].Arrival <= Time); Next++)
+        {
+            const TrajectoryPoint Point = toPoint(Datagrams[Next].State, Speeds);
+            if (Trajectory.addPoint(wall(Datagrams[Next].Stamp), Point, at(Time)) != CTrajectory::Result::ACCEPTED) continue;
+            if (!Started) Trajectory.start(Point, at(Time));
+            Started = true;
+            Trajectory.retarget(wall(Time), at(Time));
+        }
+        if (!Started) continue;
+        const TrajectoryPoint Shown = Trajectory.advance(at(Time));
+        const FlightState Real = stateAt(Flight, Time);
+        Last[0] = Last[1];
+        Last[1] = Last[2];
+        Last[2] = { (Shown.Latitude - FLIGHT_LATITUDE) * FLIGHT_METRES_PER_DEGREE - Real.North,
+                    (Shown.Longitude - 2) * eastDegree() - Real.East, (Shown.Altitude - 3000) * 0.3048 - Real.Up };
+        LastBank = { LastBank[1], LastBank[2], Shown.Bank - Real.Bank * 180 / std::numbers::pi };
+        if (Time < 3000) continue;
+        Errors.push_back(std::hypot(Last[2][0], Last[2][1], Last[2][2]));
+        std::array<double, 3> Jump{};
+        for (size_t i = 0; i < 3; i++) Jump[i] = (Last[2][i] - 2 * Last[1][i] + Last[0][i]) / Frame * 1000;
+        Jumps.push_back(std::hypot(Jump[0], Jump[1], Jump[2]));
+        Banks.push_back(std::fabs(LastBank[2]));
+        Rolls.push_back(std::fabs(LastBank[2] - 2 * LastBank[1] + LastBank[0]) / Frame * 1000);
+    }
+    const double Mean = std::accumulate(Errors.begin(), Errors.end(), 0.0) / static_cast<double>(Errors.size());
+    const double Jump99 = percentile99(Jumps), Bank99 = percentile99(Banks), Roll99 = percentile99(Rolls);
+    const QString Message = QString("mean error %1 m, 99 % %2 m ; speed jump 99 % %3 m/s ; bank error 99 % %4 degrees ; roll jump 99 % %5 degrees/s")
+                                .arg(Mean, 0, 'f', 2).arg(percentile99(Errors), 0, 'f', 2).arg(Jump99, 0, 'f', 2).arg(Bank99, 0, 'f', 2).arg(Roll99, 0, 'f', 2);
+    qInfo("%s", qPrintable(Message));
+    QVERIFY2(Mean < MeanError, qPrintable(Message));
+    QVERIFY2(Jump99 < SpeedJump, qPrintable(Message));
+    QVERIFY2(Bank99 < BankError, qPrintable(Message));
+    QVERIFY2(Roll99 < RollJump, qPrintable(Message));
+}
+
 void TestCore::trajectoryLateDatagram()
 {
     CTrajectory Trajectory;
@@ -1389,6 +1596,42 @@ void TestCore::trajectoryAngles()
     }
 }
 
+void TestCore::trajectoryAltitudeAndJump()
+{
+    // on the ground the caller gives the altitude ; after the take-off, the one of the peer is reached without jump
+    CTrajectory Trajectory;
+    Trajectory.setClockOffset(milliseconds(0));
+    TrajectoryPoint Point;
+    Point.Altitude = 110;
+    Point.Latitude = 45;
+    double Previous = 100;
+    for (int Time = 0; Time <= 4000; Time += 20)
+    {
+        if (Time % 200 == 0)
+        {
+            Trajectory.addPoint(wall(Time), Point, at(Time));
+            if (Time == 0) Trajectory.start(Point, at(Time));
+            Trajectory.retarget(wall(Time), at(Time));
+        }
+        double Altitude = Trajectory.advance(at(Time)).Altitude;
+        if (Time < 2000)
+        {
+            Trajectory.setAltitude(100);
+            Altitude = 100;
+        }
+        QVERIFY2((Altitude >= Previous - 0.001) && (Altitude - Previous < 0.8), qPrintable(QString::number(Altitude - Previous)));
+        Previous = Altitude;
+    }
+    QVERIFY(std::fabs(Previous - 110) < 0.1);
+
+    // aircraft moved elsewhere by its pilot : displayed there at once
+    Point.Latitude = 46;
+    Trajectory.addPoint(wall(4200), Point, at(4200));
+    Trajectory.addPoint(wall(4400), Point, at(4400));
+    Trajectory.retarget(wall(4400), at(4400));
+    QVERIFY(std::fabs(Trajectory.advance(at(4400)).Latitude - 46) < 0.0001);
+}
+
 void TestCore::trajectoryStale()
 {
     CTrajectory Trajectory;
@@ -1401,9 +1644,17 @@ void TestCore::trajectoryStale()
     Trajectory.retarget(wall(200), at(200));
     const double Moving = Trajectory.advance(at(4000)).Altitude;
     QVERIFY(Moving > 100);
-    // no more datagram : stopped, without jump afterwards
-    QCOMPARE(Trajectory.advance(at(6000)).Altitude, Moving);
-    QCOMPARE(Trajectory.advance(at(20000)).Altitude, Moving);
+    // no more datagram : slowed down, then stopped without jump
+    double Previous = Moving, Step = 50 * 0.02;
+    for (int Time = 4020; Time <= 5300; Time += 20)
+    {
+        const double Altitude = Trajectory.advance(at(Time)).Altitude;
+        QVERIFY((Altitude - Previous > -0.01) && (Altitude - Previous < Step + 0.01));
+        Step = Altitude - Previous;
+        Previous = Altitude;
+    }
+    QVERIFY(std::fabs(Trajectory.advance(at(6000)).Altitude - Previous) < 0.001);
+    QVERIFY(std::fabs(Trajectory.advance(at(20000)).Altitude - Previous) < 0.001);
 }
 
 void TestCore::peerPortDecision_data()

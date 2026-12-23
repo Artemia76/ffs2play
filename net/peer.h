@@ -198,7 +198,7 @@ private:
     timespan                m_latence;
     double                  m_distance;
     timespan                m_refreshRate;
-    timespan                m_miniPing;
+    CClockMeasure           m_clock;
     quint32                 m_objectID;
     quint8                  m_version;
     int                     m_spawned;
