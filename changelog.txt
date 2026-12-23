@@ -1,6 +1,6 @@
 ChangeLog:
 
-Next version :
+2.7.0 : Translations for every country of the language, beta channel
         French and Spanish chosen for every country of the language (Belgium, Canada, Switzerland, Mexico...), and no
               longer only for France and Spain
         Updates : a beta version that was skipped is offered again when it becomes the release ; the beta channel
