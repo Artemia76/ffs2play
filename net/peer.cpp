@@ -344,6 +344,8 @@ TrajectoryPoint CPeer::trajectoryPoint(const CAircraftState& pState)
     Point.Heading = pState.Heading;
     Point.Pitch = pState.Pitch;
     Point.Bank = pState.Bank;
+    Point.GroundSpeed = pState.GroundSpeed;
+    Point.VerticalSpeed = pState.Vario;
     return Point;
 }
 
