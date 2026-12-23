@@ -147,6 +147,7 @@ qt_add_executable(ffs2play WIN32 MACOSX_BUNDLE
     net/upnpclient.cpp net/upnpclient.h
     sim/aircraftstate.cpp sim/aircraftstate.h
     sim/analyzer.cpp sim/analyzer.h
+    sim/cameraview.cpp sim/cameraview.h
     sim/fgdatagram.cpp sim/fgdatagram.h
     sim/fgmanager.cpp sim/fgmanager.h
     sim/simbasemanager.cpp sim/simbasemanager.h
@@ -213,6 +214,14 @@ if(FFS2PLAY_WITH_SIMCONNECT)
         target_compile_definitions(ffs2play PRIVATE SIMCONNECT_MSFS2024)
     else()
         message(STATUS "SimConnect SDK without MSFS 2024 API : no aircraft list for MSFS 2024")
+    endif()
+    # MSFS 2024 SDK : camera of the simulator, to draw the callsigns over it
+    file(STRINGS "${SimConnect_INCLUDE_DIR}/SimConnect.h" _simconnect_camera REGEX "SimConnect_CameraGet\\(")
+    if(_simconnect_enum AND _simconnect_camera)
+        target_sources(ffs2play PRIVATE gui/callsignoverlay.cpp gui/callsignoverlay.h)
+        target_compile_definitions(ffs2play PRIVATE SIMCONNECT_MSFS2024_CAMERA)
+    else()
+        message(STATUS "SimConnect SDK without camera API : no callsign over MSFS 2024")
     endif()
     target_link_libraries(ffs2play PRIVATE SimConnect::SimConnect)
     # The SDK ships SimConnect_debug.lib without its .pdb

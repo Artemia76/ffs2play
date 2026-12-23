@@ -33,6 +33,7 @@
 #include <QObject>
 #include <QSettings>
 #include "sim/aircraftstate.h"
+#include "sim/cameraview.h"
 #include "tools/clogger.h"
 #include "tools/datetime.h"
 #include "tools/getappversion.h"
@@ -156,6 +157,9 @@ virtual void            sendCallSignColor()=0;
     /// Asks the simulator for the aircraft it can create (answer : fireSimObjectList)
     /// \return false if the simulator does not provide this list
 virtual bool            requestAircraftList() { return false; }
+    /// \return true if the simulator gives its camera (answers : fireSimCamera), MSFS 2024 only
+virtual bool            hasCameraView() { return false; }
+virtual void            setCameraTracking(bool) {}
 
 
 signals:
@@ -171,6 +175,7 @@ signals:
     void            fireSimTimedOut();
     /// Aircraft (title, livery) the simulator can create ; pComplete is false if the list is partial
     void            fireSimObjectList(QList<QPair<QString,QString>> pList, bool pComplete);
+    void            fireSimCamera(CameraView);
 
 public slots:
 };

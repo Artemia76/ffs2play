@@ -94,6 +94,12 @@ static simbasemanager&          instance();
     QColor                      getCallSignColor();
     void                        setPathList(const QStringList& pPaths);
     bool                        requestAircraftList();
+    /// MSFS 2024 only : callsigns drawn by FFS2Play over the simulator
+    bool                        hasCameraView();
+    void                        setCameraTracking(bool pState);
+    bool                        getCallSignOverlay();
+    int                         getCallSignOverlayRange();
+    void                        setCallSignOverlay(bool pState, int pRange);
 
 private slots:
     void                        OnSimVariableEvent(CAircraftState);
@@ -121,6 +127,8 @@ signals:
     void                        fireSimAIRemoved(uint);
     void                        fireSimEventFrame(float,float);
     void                        fireSimObjectList(QList<QPair<QString,QString>> pList, bool pComplete);
+    void                        fireSimCamera(CameraView);
+    void                        fireCallSignOverlayChanged();
 };
 
 #endif // SIMBASEMANAGER_H

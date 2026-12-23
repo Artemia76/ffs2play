@@ -42,6 +42,9 @@
 #include "disk/aimapping.h"
 #include "sim/analyzer.h"
 #include "gui/theme.h"
+#ifdef SIMCONNECT_MSFS2024_CAMERA
+#include "gui/callsignoverlay.h"
+#endif
 
 namespace Ui {
 class MainWindow;
@@ -107,6 +110,10 @@ private:
     AIMapping*      m_AIMapping;
     Analyzer*       m_Analyzer;
     CTheme*         m_Theme;
+#ifdef SIMCONNECT_MSFS2024_CAMERA
+    /// Callsigns over MSFS 2024
+    std::unique_ptr<CallSignOverlay> m_callSignOverlay;
+#endif
     QSettings       m_settings;
     QTimer          m_updateTimer;
     int             m_maxLine;

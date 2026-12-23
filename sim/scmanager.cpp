@@ -32,6 +32,7 @@
 #include "tools/atcname.h"
 
 #include <QCoreApplication>
+#include <QtMath>
 
 ///
 /// \brief CSCManager::CSCManager
@@ -116,6 +117,12 @@ void CSCManager::close ()
     m_objectList.clear();
     m_listPending.clear();
     m_listSendID.clear();
+#endif
+#ifdef SIMCONNECT_MSFS2024_CAMERA
+    m_cameraTracking = false;
+    m_cameraPending = false;
+    m_cameraRefused = false;
+    m_cameraInFlight = false;
 #endif
     if (m_connected)
     {
@@ -227,6 +234,13 @@ void CSCManager::process(SIMCONNECT_RECV *pData, DWORD)
         case SIMCONNECT_RECV_ID_ENUMERATE_SIMOBJECT_AND_LIVERY_LIST:
         {
             OnRecvSimObjectLiveryList(reinterpret_cast<SIMCONNECT_RECV_ENUMERATE_SIMOBJECT_AND_LIVERY_LIST*>(pData));
+            break;
+        }
+#endif
+#ifdef SIMCONNECT_MSFS2024_CAMERA
+        case SIMCONNECT_RECV_ID_CAMERA_DATA:
+        {
+            OnRecvCameraData(reinterpret_cast<SIMCONNECT_RECV_CAMERA_DATA*>(pData));
             break;
         }
 #endif
@@ -392,6 +406,15 @@ void CSCManager::InitSimConnect()
     hr = SimConnect_RequestDataOnSimObject(m_hSimConnect,static_cast<SIMCONNECT_DATA_REQUEST_ID>(REQUEST_ID::RECOGNITION_LIGHT),DEFINITION_ID::RECOGNITION_LIGHT,SIMCONNECT_OBJECT_ID_USER,SIMCONNECT_PERIOD_SIM_FRAME,SIMCONNECT_DATA_REQUEST_FLAG_CHANGED);
     hr = SimConnect_RequestDataOnSimObject(m_hSimConnect,static_cast<SIMCONNECT_DATA_REQUEST_ID>(REQUEST_ID::SMOKE_ENABLE),DEFINITION_ID::SMOKE_ENABLE,SIMCONNECT_OBJECT_ID_USER,SIMCONNECT_PERIOD_SIM_FRAME,SIMCONNECT_DATA_REQUEST_FLAG_CHANGED);
 
+#ifdef SIMCONNECT_MSFS2024_CAMERA
+    // m_connected is not set yet : getVersion() can not be used here
+    if (m_version.Major == 12)
+    {
+        hr = SimConnect_AddToDataDefinition(m_hSimConnect,DEFINITION_ID::CAMERA_STATE, "CAMERA STATE", "number", SIMCONNECT_DATATYPE_INT32);
+        hr = SimConnect_RequestDataOnSimObject(m_hSimConnect,static_cast<SIMCONNECT_DATA_REQUEST_ID>(REQUEST_ID::CAMERA_STATE),DEFINITION_ID::CAMERA_STATE,SIMCONNECT_OBJECT_ID_USER,SIMCONNECT_PERIOD_VISUAL_FRAME,SIMCONNECT_DATA_REQUEST_FLAG_CHANGED);
+    }
+#endif
+
     // Subscribe to system events
     hr = SimConnect_SubscribeToSystemEvent(m_hSimConnect, static_cast<SIMCONNECT_CLIENT_EVENT_ID>(EVENT_ID::PAUSE), "Pause");
     hr = SimConnect_SubscribeToSystemEvent(m_hSimConnect, static_cast<SIMCONNECT_CLIENT_EVENT_ID>(EVENT_ID::SIMSTART), "SimStart");
@@ -481,6 +504,17 @@ void CSCManager::OnRecvSystemState(SIMCONNECT_RECV_SYSTEM_STATE* data)
 ///
 void CSCManager::OnRecvException (SIMCONNECT_RECV_EXCEPTION* data)
 {
+#ifdef SIMCONNECT_MSFS2024_CAMERA
+    if (m_cameraPending && (data->dwSendID == m_cameraSendID))
+    {
+        // Asked again later, reported once
+        if (!m_cameraRefused) m_log.log("SCManager : camera refused by the simulator, exception = " +
+                                        QString::number(data->dwException), Qt::darkMagenta,LEVEL_NORMAL);
+        m_cameraRefused = true;
+        m_cameraPending = false;
+        return;
+    }
+#endif
     m_log.log("SCManager : "+ tr("Get a SimConnect exception = ") + QString::number(data->dwException) +
                tr(" Related method invoked = ") + m_record.value(data->dwSendID),
                Qt::red,LEVEL_NORMAL);
@@ -564,6 +598,65 @@ void CSCManager::endAircraftList(bool pComplete)
     QList<QPair<QString,QString>> List;
     List.swap(m_objectList);
     emit fireSimObjectList(List, pComplete);
+}
+#endif
+
+#ifdef SIMCONNECT_MSFS2024_CAMERA
+///
+/// \brief CSCManager::hasCameraView
+/// \return true with MSFS 2024 only
+///
+bool CSCManager::hasCameraView()
+{
+    return getVersion() == SIM_VERSION::FS2024;
+}
+
+///
+/// \brief CSCManager::setCameraTracking
+/// \param pState
+///
+void CSCManager::setCameraTracking(bool pState)
+{
+    m_cameraTracking = pState && hasCameraView();
+}
+
+///
+/// \brief CSCManager::requestCamera
+/// The camera is only read, never acquired : the player keeps its control
+///
+void CSCManager::requestCamera()
+{
+    if (!m_cameraTracking) return;
+    // One request at a time, given up after a while ; less often when the simulator refuses
+    if (m_cameraPending && !m_cameraTimer.hasExpired(500)) return;
+    if (m_cameraRefused && !m_cameraTimer.hasExpired(5000)) return;
+    m_cameraTimer.start();
+    m_cameraPending = SUCCEEDED(SimConnect_CameraGet(m_hSimConnect, SIMCONNECT_POSITION_REFERENTIAL_WORLD));
+    if (m_cameraPending) SimConnect_GetLastSentPacketID(m_hSimConnect, &m_cameraSendID);
+}
+
+///
+/// \brief CSCManager::OnRecvCameraData
+/// \param data
+///
+void CSCManager::OnRecvCameraData(SIMCONNECT_RECV_CAMERA_DATA* data)
+{
+    m_cameraPending = false;
+    m_cameraRefused = false;
+    if (!m_cameraTracking) return;
+    const SIMCONNECT_DATA_CAMERA& Data = data->CameraData;
+    CameraView Camera;
+    Camera.Latitude = Data.Position.x;
+    Camera.Longitude = Data.Position.y;
+    Camera.Altitude = Data.Position.z;
+    // The SDK declares pitch, bank, heading, but MSFS 12.2 fills pitch, heading, bank (suite sheet 0012).
+    // SimConnect angles are positive nose down and to the left.
+    Camera.Pitch = -static_cast<double>(Data.Pbh.Pitch);
+    Camera.Heading = static_cast<double>(Data.Pbh.Bank);
+    Camera.Bank = -static_cast<double>(Data.Pbh.Heading);
+    Camera.Fov = qRadiansToDegrees(static_cast<double>(Data.Fov));
+    Camera.InFlight = m_cameraInFlight;
+    emit fireSimCamera(Camera);
 }
 #endif
 
@@ -677,6 +770,16 @@ void CSCManager::OnRecvSimObjectData (SIMCONNECT_RECV_SIMOBJECT_DATA* data)
             emit fireSimVariableEvent(m_state);
             break;
         }
+#ifdef SIMCONNECT_MSFS2024_CAMERA
+        case static_cast<DWORD>(REQUEST_ID::CAMERA_STATE):
+        {
+            // Cockpit, outside, drone and showcase views ; others are the menus, the world map, the hangar...
+            const DWORD State = data->dwData;
+            m_cameraInFlight = ((State >= 2) && (State <= 8)) || ((State >= 15) && (State <= 18)) ||
+                               ((State >= 20) && (State <= 26));
+            break;
+        }
+#endif
         default:
         {
             if (data->dwRequestID >= static_cast<DWORD>(REQUEST_ID::AI_UPDATE))
@@ -808,6 +911,9 @@ void CSCManager::OnRecvSimObjectData (SIMCONNECT_RECV_SIMOBJECT_DATA* data)
 void CSCManager::OnRecvEventFrame(SIMCONNECT_RECV_EVENT_FRAME* data)
 {
     emit fireSimEventFrame(data->fFrameRate, data->fSimSpeed);
+#ifdef SIMCONNECT_MSFS2024_CAMERA
+    requestCamera();
+#endif
 }
 
 ///

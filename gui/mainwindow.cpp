@@ -96,6 +96,9 @@ MainWindow::MainWindow()
     connect(m_simManager, &simbasemanager::closed, this, &MainWindow::onSCM_Closed);
     connect(m_simManager, &simbasemanager::loaded, this, &MainWindow::onSCM_Loaded);
     onSCM_Loaded(m_simManager->getType());
+#ifdef SIMCONNECT_MSFS2024_CAMERA
+    m_callSignOverlay = std::make_unique<CallSignOverlay>();
+#endif
 
     m_P2PManager = &CP2PManager::instance();
     m_P2PManager->init(true);
