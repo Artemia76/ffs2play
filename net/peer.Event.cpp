@@ -269,7 +269,7 @@ void CPeer::OnHeartBeat()
 ///
 void CPeer::OnSimEventFrame(float, float)
 {
-    if ((m_spawned >=6)&& (!m_disableCalculation))
+    if ((m_spawned >=6)&& usesPrediction())
     {
         updateAI();
     }
