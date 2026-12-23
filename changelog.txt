@@ -1,5 +1,12 @@
 ChangeLog:
 
+Next version :
+        MSFS 2024 : callsign and distance of the pilots shown over their aircraft (P2P settings, disabled by default) ;
+              the simulator must be windowed or borderless, not available in VR ; other simulators unchanged
+        FSX, Prepar3D, MSFS : the aircraft of the pilots already connected stay smooth when the simulator is changed
+              in FFS2Play (X-Plane or FlightGear to Flight Simulator)
+        Simulator button : FS instead of P3D for Flight Simulator and Prepar3D
+
 2.5.6 : FFS2Play no longer closes when a pilot leaves (2.5.5 was tagged but never released)
         P2P : FFS2Play could close suddenly when the first pilot of the list left the server
         Lists reviewed in the whole program : no more access outside of a list or to a deleted object
