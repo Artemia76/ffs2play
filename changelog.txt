@@ -1,5 +1,13 @@
 ChangeLog:
 
+2.8.0 : Public UDP port found automatically
+        P2P : when the router or the Internet provider changes the UDP port, FFS2Play finds the public port and gives it
+              to the other pilots, who can then reach you without UPnP ; both pilots need 2.8.0 for the best result
+        P2P : the log tells if your router keeps the UDP port, changes it, or uses another one for each pilot
+              (symmetric NAT : enable IPv6 or UPnP) ; STUN servers of Google and Cloudflare are used, they see your
+              IP address
+        P2P : a port learnt over IPv4 is no longer used for the IPv6 address of the same pilot
+
 2.7.0 : Translations for every country of the language, beta channel
         French and Spanish chosen for every country of the language (Belgium, Canada, Switzerland, Mexico...), and no
               longer only for France and Spain
