@@ -1,5 +1,9 @@
 ChangeLog:
 
+2.8.1 : Choice of the update notifications
+        Settings : one box for the new versions (releases, checked by default) and one for the beta versions, which
+              includes the releases ; the X-Plane plugin follows the same choice ; a mandatory update is always announced
+
 2.8.0 : Public UDP port found automatically
         P2P : when the router or the Internet provider changes the UDP port, FFS2Play finds the public port and gives it
               to the other pilots, who can then reach you without UPnP ; both pilots need 2.8.0 for the best result
