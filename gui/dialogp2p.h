@@ -94,6 +94,7 @@ private slots:
     void                on_cbInfoSim_stateChanged(int);
     void                on_numP2PTx_valueChanged(int);
     void                on_cbUPNP_stateChanged(int);
+    void                on_cbRelease_stateChanged(int);
     void                on_cbBeta_stateChanged(int);
     void                on_btnAddItem_released();
     void                on_btnDelItem_released();

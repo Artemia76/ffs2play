@@ -90,6 +90,7 @@ namespace UpdateInfo
     bool            checkSha256(const QString& pFile, const QString& pSha256);
     /// Name kept by "Skip this version" : a skipped beta is offered again once it is the release
     QString         skipName(const SUpdateInfo& pInfo);
+    bool isWanted(const SUpdateInfo& pInfo, bool pRelease, bool pBeta);
     /// true if pRemote is newer than pLocal (M.m.p)
     bool            isNewer(const QString& pRemote, const QString& pLocal);
 }

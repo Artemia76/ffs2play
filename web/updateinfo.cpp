@@ -220,3 +220,15 @@ bool UpdateInfo::isNewer(const QString& pRemote, const QString& pLocal)
 {
     return QVersionNumber::compare(QVersionNumber::fromString(pRemote), QVersionNumber::fromString(pLocal)) > 0;
 }
+
+///
+/// \brief UpdateInfo::isWanted
+/// \param pInfo
+/// \param pRelease the player wants to be told of the releases
+/// \param pBeta the player wants the beta versions too, which includes the releases
+/// \return true if the player is to be told : always for a mandatory update
+///
+bool UpdateInfo::isWanted(const SUpdateInfo& pInfo, bool pRelease, bool pBeta)
+{
+    return pInfo.Mandatory || pBeta || (pRelease && !pInfo.Prerelease);
+}

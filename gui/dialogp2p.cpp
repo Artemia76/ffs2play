@@ -71,6 +71,7 @@ DialogP2P::DialogP2P(QWidget *parent)
     ui->cbEnforceTCP->setChecked(m_settings.value("EnforceTCP", false).toBool());
     m_settings.endGroup();
     m_settings.beginGroup("Main");
+    ui->cbRelease->setChecked(m_settings.value("NotifyRelease",true).toBool());
     ui->cbBeta->setChecked(m_settings.value("Beta",false).toBool());
     m_settings.endGroup();
     m_settings.beginGroup("XPlane");
@@ -241,9 +242,11 @@ void DialogP2P::applyChangedItem()
     {
         m_P2PManager.setSendDropRate(ui->cbSendDropRate->isChecked());
     }
-    if (ui->cbBeta->isChecked() != m_settings.value("Main/Beta",false).toBool())
+    if ((ui->cbBeta->isChecked() != m_settings.value("Main/Beta",false).toBool()) ||
+        (ui->cbRelease->isChecked() != m_settings.value("Main/NotifyRelease",true).toBool()))
     {
         m_settings.setValue("Main/Beta",ui->cbBeta->isChecked());
+        m_settings.setValue("Main/NotifyRelease",ui->cbRelease->isChecked());
         CUpdateManager::instance().checkClient();
     }
     if (m_textColor != m_SimManager.getCallSignColor())
@@ -354,7 +357,8 @@ void DialogP2P::checkIfChanged()
     {
         m_changed = true;
     }
-    if (ui->cbBeta->isChecked() != m_settings.value("Main/Beta",false).toBool())
+    if ((ui->cbBeta->isChecked() != m_settings.value("Main/Beta",false).toBool()) ||
+        (ui->cbRelease->isChecked() != m_settings.value("Main/NotifyRelease",true).toBool()))
     {
         m_changed = true;
     }
@@ -398,10 +402,21 @@ void DialogP2P::on_cbUPNP_stateChanged(int)
 }
 
 ///
+/// \brief DialogP2P::on_cbRelease_stateChanged
+///
+void DialogP2P::on_cbRelease_stateChanged(int)
+{
+    checkIfChanged();
+}
+
+///
 /// \brief DialogP2P::on_cbBeta_stateChanged
+/// The beta channel includes the releases : their box is checked and locked
 ///
 void DialogP2P::on_cbBeta_stateChanged(int)
 {
+    if (ui->cbBeta->isChecked()) ui->cbRelease->setChecked(true);
+    ui->cbRelease->setEnabled(!ui->cbBeta->isChecked());
     checkIfChanged();
 }
 

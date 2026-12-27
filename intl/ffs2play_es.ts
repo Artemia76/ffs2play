@@ -737,18 +737,23 @@
     </message>
     <message>
         <location filename="../gui/dialogp2p.ui" line="343"/>
-        <source>Beta Participation</source>
-        <translation>Participación a las Beta</translation>
+        <source>FFS2Play Updates</source>
+        <translation>Actualizaciones de FFS2Play</translation>
     </message>
     <message>
         <location filename="../gui/dialogp2p.ui" line="349"/>
-        <source>Check the box below to receive Beta new version notification. Beta version cannot ensure stability and bugless</source>
-        <translation>Marque la casilla de abajo para recibir notificaciones de nuevas versiones Beta. Una versión beta puede no ser estable y pude tener bugs</translation>
+        <source>FFS2Play looks for a new version when it starts. Beta versions come first, but may be less stable.</source>
+        <translation>FFS2Play busca una nueva versión al iniciarse. Las versiones beta llegan antes, pero pueden ser menos estables.</translation>
+    </message>
+    <message>
+        <location filename="../gui/dialogp2p.ui"/>
+        <source>Notify me of new versions (releases)</source>
+        <translation>Avisarme de las nuevas versiones estables</translation>
     </message>
     <message>
         <location filename="../gui/dialogp2p.ui" line="359"/>
-        <source>Enable Beta Notification and installation</source>
-        <translation>Habilitar notificación e instalación de nuevas Betas</translation>
+        <source>Also notify me of beta versions (includes releases)</source>
+        <translation>Avisarme también de las versiones beta (incluye las estables)</translation>
     </message>
     <message>
         <location filename="../gui/dialogp2p.ui" line="452"/>

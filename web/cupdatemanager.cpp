@@ -119,6 +119,8 @@ QString CUpdateManager::downloadDir() const
 
 bool CUpdateManager::isSkipped(const SUpdateInfo& pInfo)
 {
+    if (!UpdateInfo::isWanted(pInfo, m_settings.value("Main/NotifyRelease", true).toBool(), m_settings.value("Main/Beta", false).toBool()))
+        return true;
     return !pInfo.Mandatory && m_settings.value("Update/Skipped/" + pInfo.App).toString() == UpdateInfo::skipName(pInfo);
 }
 
