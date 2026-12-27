@@ -36,6 +36,7 @@
 #include "net/udpserver.h"
 #include "net/tcpserver.h"
 #include "net/upnpclient.h"
+#include "net/stunclient.h"
 #include "ffs2play.qpb.h"
 #include "net/peer.h"
 #include "tools/datetime.h"
@@ -73,6 +74,7 @@ private:
     void                updateExternalIP();
     QString             m_CallSign;
     CUPnPClient*        m_upnp;
+    CStunClient*        m_stun;
     QVector<CPeer*>     m_peers;
     QTimer              m_checkAITimer;
     QStringList         m_BlackList;
@@ -82,6 +84,10 @@ public:
     static CP2PManager&	instance();
     void                init (bool pFlag);
     int                 getPort();
+    /// Public UDP port (IPv4) to give to the portal, 0 if unknown (suite sheet 0015)
+    quint16             getPublicPort() const;
+    /// STUN servers given by the portal ("host:port"), empty : stop
+    void                setStunServers(const QStringList& pServers);
     QString             getLocalIPs();
     void                setPublicIPv4(const QHostAddress& pAddress);
     void                setPublicIPv6(const QHostAddress& pAddress);
@@ -120,12 +126,14 @@ signals:
     void                firePeerAdd(QString);
     void                firePeerRemove(QString);
     void                firePeerChange(QString,int);
+    void                firePublicPortChange();
     void                fireSendTChat(QString);
     void                fireReceiveTChat(QString,QString);
 private slots:
     void                onCheckAI();
     void                onReceiveTChat(QString,QString);
     void                onLanding(double pVSpeed);
+    void                onStunChanged();
     void                onUPnPFailed(CUPnPClient::Error pError);
     void                onUPnPExternalAddress(QHostAddress pAddress);
     void                onUPnPPortMapped(QString pProtocol, int pErrorCode);

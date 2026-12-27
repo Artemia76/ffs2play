@@ -85,6 +85,8 @@ CWebManager::CWebManager(QObject *parent) : QObject(parent)
     m_log.log("WEBManager : AES Key generated = " + QString(m_crypto.EncryptionKeyString()),Qt::darkBlue,LEVEL_NORMAL);
 #endif
     connect(this, &CWebManager::FireHelloCallback, this, &CWebManager::SendVerify);
+    // the portal gives the public UDP port to the peers : told at once, not at the next live update
+    connect(&m_P2P, &CP2PManager::firePublicPortChange, this, &CWebManager::SendAddr);
 
     m_ATCTimer.setInterval(5000);
     m_liveUpdateTimer.setInterval(30000);
@@ -260,6 +262,15 @@ void CWebManager::XmlBuild (QDomDocument& pDoc, XmlCode pCode)
             QDomElement xmlLocalIP = pDoc.createElement("local_ip");
             xmlLocalIP.appendChild(pDoc.createTextNode(m_P2P.getLocalIPs()));
             xmlVerify.appendChild(xmlLocalIP);
+            break;
+        }
+        case XmlCode::addr:
+        {
+            QDomElement xmlAddr = pDoc.createElement("addr");
+            xmlRoot.appendChild(xmlAddr);
+            QDomElement xmlExtPort = pDoc.createElement("ext_port");
+            xmlExtPort.appendChild(pDoc.createTextNode(QString::number(m_P2P.getPublicPort())));
+            xmlAddr.appendChild(xmlExtPort);
             break;
         }
         case XmlCode::liveupdate:

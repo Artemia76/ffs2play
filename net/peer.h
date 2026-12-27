@@ -31,6 +31,7 @@
 #define PEER_H
 
 #include <QObject>
+#include <QHash>
 #include <QTimer>
 #include <QHostAddress>
 #include <QDataStream>
@@ -75,7 +76,9 @@ struct PeerData
     QHostAddress externalIP;
     QHostAddress externalIP6;
     QVector<QHostAddress> localIPs;
-    quint16 Port;
+    quint16 Port = 0;
+    /// Public UDP port of externalIP, 0 if unknown (suite sheet 0015)
+    quint16 ExtPort = 0;
     QString Team;
 };
 
@@ -158,7 +161,7 @@ private:
     int                     m_counter;
     quint8                  m_counter_In;
     quint8                  m_counter_Out;
-    bool                    m_onLine;
+    bool                    m_onLine{};
     QString                 m_callSign;
     QString                 m_tail;
     simbasemanager&         m_simManager = simbasemanager::instance();
@@ -175,9 +178,15 @@ private:
     static QHostAddress     normalized(const QHostAddress& pAddress);
     /// Port given by the portal (compared with the Whazzup : never changed here)
     quint16                 m_port;
-    /// Port the UDP messages are sent to : m_port, or the source port of the peer's datagrams when its router
-    /// rewrites it (suite sheet 0009)
-    quint16                 m_replyPort;
+    /// Public UDP port of m_externalIP given by the portal, 0 if unknown (suite sheet 0015)
+    quint16                 m_extPort{};
+    /// Source port of the peer's datagrams when it is not the announced one, for each address (suite sheet 0009)
+    QHash<QHostAddress, quint16> m_learntPorts;
+    /// Port announced for this address of the peer : public port for its public IPv4, else m_port
+    quint16                 announcedPort(const QHostAddress& pAddress) const;
+    /// Port the UDP messages are sent to at this address : learnt from its datagrams, else announced
+    quint16                 replyPort(const QHostAddress& pAddress) const;
+    void                    setExtPort(quint16 pPort);
     CAircraftState          m_data;
     CAircraftState          m_oldData;
     AirData                 m_sendData;

@@ -111,6 +111,9 @@ void CWebManager::ConnectCallback(CHttpRequest *pRequest)
                         m_key = xmlKey.firstChild().nodeValue();
                         m_portalURL = pRequest->finalUrl();
                         OnLiveUpdate();
+                        // absent with an older portal : no public port (suite sheet 0015)
+                        m_P2P.setStunServers(Doc.elementsByTagName("stun").at(0).toElement().text()
+                                                 .split(',', Qt::SkipEmptyParts));
                     }
                     QDomElement xmlAtc = Doc.elementsByTagName("atc").at(0).toElement();
                     if (!xmlAtc.isNull())

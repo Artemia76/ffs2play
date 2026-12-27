@@ -24,6 +24,7 @@
 // Neither simulator, nor portal, nor network : the UDP and TCP servers are not started.
 
 #include <QtTest>
+#include <QUdpSocket>
 
 #include "net/p2pmanager.h"
 
@@ -35,6 +36,8 @@ private slots:
     void peersLeave_data();
     void peersLeave();
     void peersComeAndGo();
+    void publicPort();
+    void learntPortOfEachAddress();
 private:
     static QVector<PeerData> whazzup(const QStringList& pCallSigns);
 };
@@ -120,6 +123,63 @@ void TestP2P::peersComeAndGo()
     }
     P2P.disconnect(this);
     P2P.clear();
+}
+
+///
+/// Public port of the Whazzup used for the public IPv4, and followed without creating the peer again
+///
+void TestP2P::publicPort()
+{
+    CP2PManager& P2P = CP2PManager::instance();
+    P2P.clear();
+    QSignalSpy Added(&P2P, &CP2PManager::firePeerAdd);
+    QSignalSpy Removed(&P2P, &CP2PManager::firePeerRemove);
+    QVector<PeerData> List = whazzup({ "ME", "A" });
+    for (const int Port : { 0, 26620, 31000, 0 })
+    {
+        List[1].ExtPort = quint16(Port);
+        P2P.whazzup_Update(List);
+        QCOMPARE(P2P.getPeerConnexionState("A").Port, quint32(Port ? Port : 54857));
+    }
+    QCOMPARE(Added.count(), 1);
+    QCOMPARE(Removed.count(), 0);
+    P2P.clear();
+}
+
+///
+/// The port learnt from the IPv4 datagrams of a peer must not be used for its IPv6 address
+///
+void TestP2P::learntPortOfEachAddress()
+{
+    QUdpSocket Free, Peer6, Peer4;
+    if (!Peer6.bind(QHostAddress::LocalHostIPv6, 0)) QSKIP("no IPv6 on this machine");
+    QVERIFY(Peer4.bind(QHostAddress::LocalHost, 0));
+    QVERIFY(Free.bind(QHostAddress::Any, 0));
+    const quint16 Port = Free.localPort();
+    Free.close();
+    QSettings Settings;
+    Settings.setValue("P2P/Port", Port);
+    Settings.setValue("P2P/UPNPEnable", false);
+    Settings.sync();
+    CP2PManager& P2P = CP2PManager::instance();
+    P2P.init(true);
+    P2P.setPublicIPv6(QHostAddress("2001:db8::1"));
+    QVector<PeerData> List = whazzup({ "ME", "A" });
+    List[1].externalIP = QHostAddress(QHostAddress::LocalHost);
+    List[1].externalIP6 = QHostAddress(QHostAddress::LocalHostIPv6);
+    List[1].Port = Peer6.localPort();
+    P2P.whazzup_Update(List);
+
+    const QByteArray Ping(1, char(Protocol::PING));
+    Peer6.writeDatagram(Ping, QHostAddress::LocalHostIPv6, Port);
+    QTRY_COMPARE(P2P.getPeerConnexionState("A").IP, QHostAddress(QHostAddress::LocalHostIPv6));
+    QTRY_VERIFY(Peer6.hasPendingDatagrams());
+    Peer6.receiveDatagram();
+    // IPv4 datagram from a port changed by the router : answered at the IPv6 address, still to its own port
+    Peer4.writeDatagram(Ping, QHostAddress::LocalHost, Port);
+    QTRY_VERIFY(Peer6.hasPendingDatagrams());
+    QCOMPARE(P2P.getPeerConnexionState("A").Port, quint32(Peer6.localPort()));
+    P2P.init(false);
 }
 
 QTEST_GUILESS_MAIN(TestP2P)

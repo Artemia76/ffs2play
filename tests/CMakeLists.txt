@@ -15,6 +15,7 @@ qt_add_executable(tst_core
     ${PROJECT_SOURCE_DIR}/sim/fgdatagram.cpp ${PROJECT_SOURCE_DIR}/sim/fgdatagram.h
     ${PROJECT_SOURCE_DIR}/net/trajectory.cpp ${PROJECT_SOURCE_DIR}/net/trajectory.h
     ${PROJECT_SOURCE_DIR}/net/peerport.cpp ${PROJECT_SOURCE_DIR}/net/peerport.h
+    ${PROJECT_SOURCE_DIR}/net/stunclient.cpp ${PROJECT_SOURCE_DIR}/net/stunclient.h
     ${PROJECT_SOURCE_DIR}/net/upnpclient.cpp ${PROJECT_SOURCE_DIR}/net/upnpclient.h
     ${PROJECT_SOURCE_DIR}/web/caddrrequest.cpp ${PROJECT_SOURCE_DIR}/web/caddrrequest.h
     ${PROJECT_SOURCE_DIR}/web/updateinfo.cpp ${PROJECT_SOURCE_DIR}/web/updateinfo.h
@@ -48,6 +49,7 @@ qt_add_executable(tst_p2p
     ${PROJECT_SOURCE_DIR}/net/udpserver.cpp ${PROJECT_SOURCE_DIR}/net/udpserver.h
     ${PROJECT_SOURCE_DIR}/net/trajectory.cpp ${PROJECT_SOURCE_DIR}/net/trajectory.h
     ${PROJECT_SOURCE_DIR}/net/peerport.cpp ${PROJECT_SOURCE_DIR}/net/peerport.h
+    ${PROJECT_SOURCE_DIR}/net/stunclient.cpp ${PROJECT_SOURCE_DIR}/net/stunclient.h
     ${PROJECT_SOURCE_DIR}/net/upnpclient.cpp ${PROJECT_SOURCE_DIR}/net/upnpclient.h
     ${PROJECT_SOURCE_DIR}/sim/aircraftstate.cpp ${PROJECT_SOURCE_DIR}/sim/aircraftstate.h
     ${PROJECT_SOURCE_DIR}/sim/analyzer.cpp ${PROJECT_SOURCE_DIR}/sim/analyzer.h

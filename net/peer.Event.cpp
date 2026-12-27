@@ -88,16 +88,17 @@ void CPeer::OnReceiveMessage(QNetworkDatagram pDatagram)
         if (!isCandidate(pDatagram.senderAddress())) return;
         // the router of the peer may rewrite its source port (symmetric NAT, CGNAT, VPN) : suite sheet 0009
         const quint16 SenderPort = static_cast<quint16>(pDatagram.senderPort());
-        switch (PeerPort::decide(m_port, m_replyPort, SenderPort, sharesAddress(pDatagram.senderAddress())))
+        const quint16 Announced = announcedPort(pDatagram.senderAddress());
+        switch (PeerPort::decide(Announced, replyPort(pDatagram.senderAddress()), SenderPort, sharesAddress(pDatagram.senderAddress())))
         {
             case PeerPort::Decision::ACCEPT:
                 break;
             case PeerPort::Decision::ADOPT:
 #ifdef FFS_DEBUG
                 m_log.log("Peer [" + m_callSign + "] : answers from port " + QString::number(SenderPort) +
-                           " (announced port " + QString::number(m_port) + ") : port adopted",Qt::darkBlue,LEVEL_NORMAL);
+                           " (announced port " + QString::number(Announced) + ") : port adopted",Qt::darkBlue,LEVEL_NORMAL);
 #endif
-                m_replyPort = SenderPort;
+                m_learntPorts.insert(normalized(pDatagram.senderAddress()), SenderPort);
                 break;
             case PeerPort::Decision::REFUSE:
 #ifdef FFS_DEBUG

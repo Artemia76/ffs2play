@@ -125,6 +125,7 @@ void CWebManager::CheckWhazzup(QDomDocument& pDoc)
                 PeerData item;
                 item.CallSign = Player.nodeName();
                 item.Port=Player.attribute("port").toUShort();
+                item.ExtPort=Player.attribute("ext_port").toUShort();
                 // ip (IPv4) and ip6 : either may be missing (contract portal-api.md)
                 const QString IP4 = Player.attribute("ip");
                 if (!IP4.isEmpty()) item.externalIP=QHostAddress(m_crypto.DecryptFromBase64(IP4));
@@ -134,7 +135,8 @@ void CWebManager::CheckWhazzup(QDomDocument& pDoc)
                 m_log.log("WEBManager : CallSign = " + item.CallSign
                             + " IP = " + item.externalIP.toString()
                             + " IPv6 = " + item.externalIP6.toString()
-                            + " Port = " + QString::number(item.Port),Qt::darkBlue,LEVEL_VERBOSE);
+                            + " Port = " + QString::number(item.Port)
+                            + " public port = " + QString::number(item.ExtPort),Qt::darkBlue,LEVEL_VERBOSE);
 #endif
                 StringArray LocalIP;
                 ProtobufParse(LocalIP, QByteArray::fromBase64(Player.attribute("local_ip").toLatin1()));

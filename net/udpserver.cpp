@@ -112,8 +112,18 @@ void UDPServer::OnIncomingData()
             " port = " + QString::number(datagram.senderPort()) +
             " datagram = " + datagram.data().toHex(), Qt::darkBlue,LEVEL_VERBOSE);
 #endif
+        if (m_filter && m_filter(datagram)) continue;
         emit fireIncomingData(datagram);
     }
+}
+
+///
+/// \brief UDPServer::setFilter
+/// \param pFilter
+///
+void UDPServer::setFilter(std::function<bool(const QNetworkDatagram&)> pFilter)
+{
+    m_filter = std::move(pFilter);
 }
 
 ///

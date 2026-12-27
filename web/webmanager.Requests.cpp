@@ -59,6 +59,7 @@ void CWebManager::Disconnect()
     connect(Request, &CHttpRequest::finished, this, &CWebManager::LogoutCallback,Qt::QueuedConnection);
     Request->execute(currentUser().URL+"/action.php",SendLogout);
     m_P2P.clear();
+    m_P2P.setStunServers({});
     m_bConnected = false;
     m_portalURL.clear();
     m_publicIPv4.clear();

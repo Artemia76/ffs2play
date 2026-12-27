@@ -30,6 +30,7 @@
 #include <QProtobufSerializer>
 #include <QTcpServer>
 #include <QTcpSocket>
+#include <QUdpSocket>
 #include <QLineF>
 #include <QTranslator>
 #include <algorithm>
@@ -48,6 +49,7 @@
 #include "ffs2play.qpb.h"
 #include "net/trajectory.h"
 #include "net/peerport.h"
+#include "net/stunclient.h"
 #include "net/upnpclient.h"
 #include "web/caddrrequest.h"
 #include "tools/crypto.h"
@@ -128,6 +130,12 @@ private slots:
     // Reply port of a peer whose router rewrites the source port (net/peerport, suite sheet 0009)
     void peerPortDecision_data();
     void peerPortDecision();
+
+    // Public UDP port (net/stunclient)
+    void stunParse();
+    void stunClassify();
+    void stunRounds_data();
+    void stunRounds();
 
     // Translation chosen for the country of the user (intl/)
     void translationOfCountry_data();
@@ -1729,6 +1737,124 @@ void TestCore::peerPortDecision()
     QFETCH(bool, Shared);
     QFETCH(int, Expected);
     QCOMPARE(int(PeerPort::decide(quint16(Announced), quint16(Reply), quint16(Sender), Shared)), Expected);
+}
+
+namespace
+{
+    /// Binding answer with one address attribute : 192.0.2.1 is the address of the RFC 5769 test vectors
+    QByteArray stunAnswer(const QByteArray& pTransaction, quint16 pPort, bool pXor = true)
+    {
+        const quint16 Port = pPort ^ (pXor ? 0x2112 : 0);
+        const quint32 Address = 0xC0000201u ^ (pXor ? 0x2112A442u : 0u);
+        QByteArray Answer = QByteArray::fromHex("0101000c2112a442") + pTransaction
+                          + QByteArray::fromHex(pXor ? "002000080001" : "000100080001");
+        Answer.resize(Answer.size() + 6);
+        qToBigEndian(Port, Answer.data() + Answer.size() - 6);
+        qToBigEndian(Address, Answer.data() + Answer.size() - 4);
+        return Answer;
+    }
+}
+
+void TestCore::stunParse()
+{
+    // RFC 5769 2.2 : IPv4 response, with SOFTWARE before XOR-MAPPED-ADDRESS
+    const QByteArray Id = QByteArray::fromHex("b7e7a701bc34d686fa87dfae");
+    const QByteArray Rfc = QByteArray::fromHex(
+        "0101003c2112a442b7e7a701bc34d686fa87dfae"
+        "8022000b7465737420766563746f7220" "002000080001a147e112a643"
+        "000800142b91f599fd9e90c38c7489f92af9ba53f06be7d7" "80280004c07d4c96");
+    const CStunClient::Endpoint Seen = CStunClient::parseResponse(Rfc, Id);
+    QCOMPARE(Seen.address, QHostAddress("192.0.2.1"));
+    QCOMPARE(Seen.port, quint16(32853));
+
+    QCOMPARE(CStunClient::parseResponse(stunAnswer(Id, 26620), Id).port, quint16(26620));
+    QCOMPARE(CStunClient::parseResponse(stunAnswer(Id, 26620, false), Id).port, quint16(26620));
+    QCOMPARE(CStunClient::buildRequest(Id), QByteArray::fromHex("000100002112a442") + Id);
+
+    QVERIFY(!CStunClient::parseResponse(Rfc, QByteArray(12, 'x')).isValid());
+    QByteArray BadCookie = Rfc;
+    BadCookie[4] = 0;
+    QVERIFY(!CStunClient::parseResponse(BadCookie, Id).isValid());
+    QVERIFY(!CStunClient::parseResponse(CStunClient::buildRequest(Id), Id).isValid());
+    // cut anywhere : no crash, no address
+    for (qsizetype Size = 0; Size < Rfc.size(); ++Size)
+        QVERIFY(!CStunClient::parseResponse(Rfc.left(Size), Id).isValid());
+    // attribute longer than the message
+    QByteArray TooLong = stunAnswer(Id, 26620);
+    TooLong[23] = 0x40;
+    QVERIFY(!CStunClient::parseResponse(TooLong, Id).isValid());
+}
+
+void TestCore::stunClassify()
+{
+    using Nat = CStunClient::NatType;
+    const QHostAddress A("192.0.2.1"), B("192.0.2.2");
+    QCOMPARE(CStunClient::classify(54857, {}), Nat::Unknown);
+    QCOMPARE(CStunClient::classify(54857, {{A, 26620}}), Nat::Unknown);
+    QCOMPARE(CStunClient::classify(54857, {{A, 54857}, {A, 54857}}), Nat::PortKept);
+    QCOMPARE(CStunClient::classify(54857, {{A, 26620}, {A, 26620}}), Nat::PortChanged);
+    QCOMPARE(CStunClient::classify(54857, {{A, 26620}, {A, 26621}}), Nat::Symmetric);
+    QCOMPARE(CStunClient::classify(54857, {{A, 26620}, {B, 26620}}), Nat::Symmetric);
+}
+
+void TestCore::stunRounds_data()
+{
+    QTest::addColumn<int>("First");     // port given by each server, 0 : no answer
+    QTest::addColumn<int>("Second");
+    QTest::addColumn<int>("Type");
+    QTest::addColumn<int>("Public");
+    using Nat = CStunClient::NatType;
+    QTest::newRow("kept") << 54857 << 54857 << int(Nat::PortKept) << 54857;
+    QTest::newRow("changed") << 26620 << 26620 << int(Nat::PortChanged) << 26620;
+    QTest::newRow("symmetric") << 26620 << 26621 << int(Nat::Symmetric) << 0;
+    QTest::newRow("one server") << 0 << 26620 << int(Nat::Unknown) << 26620;
+    QTest::newRow("no server") << 0 << 0 << int(Nat::Unknown) << 0;
+}
+
+void TestCore::stunRounds()
+{
+    QFETCH(int, First);
+    QFETCH(int, Second);
+    QFETCH(int, Type);
+    QFETCH(int, Public);
+    QUdpSocket Client, Servers[2];
+    QVERIFY(Client.bind(QHostAddress::Any, 0));     // dual stack, as the P2P socket
+    QStringList Names;
+    const int Ports[2] = { First, Second };
+    for (int i = 0; i < 2; ++i)
+    {
+        QVERIFY(Servers[i].bind(QHostAddress::LocalHost, 0));
+        Names << "127.0.0.1:" + QString::number(Servers[i].localPort());
+        connect(&Servers[i], &QUdpSocket::readyRead, this, [&Server = Servers[i], Port = Ports[i]]()
+        {
+            while (Server.hasPendingDatagrams())
+            {
+                const QNetworkDatagram Request = Server.receiveDatagram();
+                if (Port != 0) Server.writeDatagram(Request.makeReply(stunAnswer(Request.data().mid(8, 12), quint16(Port))));
+            }
+        });
+    }
+    CStunClient Stun;
+    int NotStun = 0;
+    connect(&Stun, &CStunClient::sendDatagram, &Client, [&Client](const QNetworkDatagram& pData) { Client.writeDatagram(pData); });
+    connect(&Client, &QUdpSocket::readyRead, &Stun, [&]()
+    {
+        while (Client.hasPendingDatagrams()) if (!Stun.handle(Client.receiveDatagram())) ++NotStun;
+    });
+    QSignalSpy Changed(&Stun, &CStunClient::changed);
+    Stun.start(Names, 54857);
+    QTRY_COMPARE_WITH_TIMEOUT(Changed.count(), 1, 6000);
+    QCOMPARE(int(Stun.natType()), Type);
+    QCOMPARE(int(Stun.publicPort()), Public);
+    QCOMPARE(NotStun, 0);
+
+    // a datagram of a peer is left to the peers, even if it looks like an answer
+    QUdpSocket Peer;
+    Peer.writeDatagram(stunAnswer(QByteArray(12, 'x'), 1), QHostAddress::LocalHost, Client.localPort());
+    QTRY_COMPARE(NotStun, 1);
+    QCOMPARE(int(Stun.publicPort()), Public);
+    Stun.stop();
+    QCOMPARE(int(Stun.publicPort()), 0);
 }
 
 void TestCore::cameraSight_data()

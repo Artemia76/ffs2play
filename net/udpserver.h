@@ -33,6 +33,7 @@
 #include <QUdpSocket>
 #include <QSettings>
 #include <QNetworkDatagram>
+#include <functional>
 
 #include "tools/clogger.h"
 
@@ -44,6 +45,7 @@ private:
     CLogger&    m_log = CLogger::instance();
     bool        m_running;
     quint16     m_port;
+    std::function<bool(const QNetworkDatagram&)> m_filter;
 public:
                 UDPServer(QObject *pParent = nullptr);
                 ~UDPServer();
@@ -51,6 +53,8 @@ public:
     void        stop();
     void        setPort(quint16 pPort);
     void        send(const QNetworkDatagram& pData);
+    /// Called first with every datagram : true if it is not for the peers (STUN answers)
+    void        setFilter(std::function<bool(const QNetworkDatagram&)> pFilter);
 signals:
     void        fireIncomingData (QNetworkDatagram);
 private slots:

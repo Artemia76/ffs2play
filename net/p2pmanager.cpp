@@ -49,6 +49,11 @@ CP2PManager::CP2PManager(QObject *parent) : QObject(parent)
     connect(m_upnp, &CUPnPClient::externalAddressFound, this, &CP2PManager::onUPnPExternalAddress);
     connect(m_upnp, &CUPnPClient::portMapped, this, &CP2PManager::onUPnPPortMapped);
     connect(m_upnp, &CUPnPClient::portUnmapped, this, &CP2PManager::onUPnPPortUnmapped);
+    m_stun = new CStunClient(this);
+    // asked from the P2P socket itself : the public port is the one of this socket
+    connect(m_stun, &CStunClient::sendDatagram, m_UDPServer, &UDPServer::send);
+    connect(m_stun, &CStunClient::changed, this, &CP2PManager::onStunChanged);
+    m_UDPServer->setFilter([this](const QNetworkDatagram& pDatagram) { return m_stun->handle(pDatagram); });
     connect(&m_checkAITimer, &QTimer::timeout, this, &CP2PManager::onCheckAI);
     m_checkAITimer.start(5000);
     m_LastDropRate = Now();
@@ -177,6 +182,7 @@ void CP2PManager::init(bool flag)
         m_TCPServer->setPort(m_port);
         m_UDPServer->start();
         m_TCPServer->start();
+        m_stun->setLocalPort(m_port);
         if (m_settings.value("UPNPEnable", true).toBool())
             initUPNP(true);
         m_EnforceTCP = m_settings.value("EnforceTCP", false).toBool();
@@ -323,6 +329,49 @@ int CP2PManager::getPort()
 }
 
 ///
+/// \brief CP2PManager::getPublicPort
+/// \return
+///
+quint16 CP2PManager::getPublicPort() const
+{
+    return m_stun->publicPort();
+}
+
+///
+/// \brief CP2PManager::setStunServers
+/// \param pServers
+///
+void CP2PManager::setStunServers(const QStringList& pServers)
+{
+    m_stun->start(pServers, m_port);
+}
+
+///
+/// \brief CP2PManager::onStunChanged
+///
+void CP2PManager::onStunChanged()
+{
+    const quint16 Port = m_stun->publicPort();
+    switch (m_stun->natType())
+    {
+        case CStunClient::NatType::PortKept:
+            m_log.log("P2PManager : " + tr("Your router keeps the UDP port %1").arg(m_port));
+            break;
+        case CStunClient::NatType::PortChanged:
+            m_log.log("P2PManager : " + tr("Your router changes the UDP port %1 to %2 : the other pilots are informed").arg(m_port).arg(Port));
+            break;
+        case CStunClient::NatType::Symmetric:
+            m_log.log("P2PManager : " + tr("Your router uses another UDP port for each pilot (symmetric NAT) : enable IPv6 or UPnP on it if some pilots stay unreachable"),Qt::magenta);
+            break;
+        case CStunClient::NatType::Unknown:
+            if (Port == 0) m_log.log("P2PManager : " + tr("Public UDP port unknown : no answer from the STUN servers"),Qt::magenta);
+            else m_log.log("P2PManager : " + tr("Public UDP port : %1").arg(Port));
+            break;
+    }
+    emit firePublicPortChange();
+}
+
+///
 /// \brief CP2PManager::getLocalIPs
 /// \return
 ///
@@ -427,6 +476,7 @@ void CP2PManager::whazzup_Update(QVector<PeerData>& pWhazzup)
                                       m_AIRadius,
                                       data.Team,
                                       m_EnforceTCP));
+                if (!Shadow) m_peers.last()->setExtPort(data.ExtPort);
                 connect(this, &CP2PManager::fireSendTChat, m_peers.last(), &CPeer::OnSendTChat);
                 connect(m_peers.last(), &CPeer::fireReceiveTChat, this, &CP2PManager::onReceiveTChat);
                 emit firePeerAdd(data.CallSign);
@@ -476,6 +526,8 @@ void CP2PManager::whazzup_Update(QVector<PeerData>& pWhazzup)
 #endif
             }
             if (user_change) deleteUser(Peer->CallSign);
+            // the peer is kept : its aircraft must not disappear when its router changes the port
+            else if (!Shadow) Peer->setExtPort(data.ExtPort);
         }
     }
     // Make invert research to purge disconnected peers.

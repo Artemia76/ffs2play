@@ -156,6 +156,31 @@
         <translation>No se encontró un dispositivo de puerta de enlace de Internet válido.</translation>
     </message>
     <message>
+        <location filename="../net/p2pmanager.cpp"/>
+        <source>Your router keeps the UDP port %1</source>
+        <translation>Su router conserva el puerto UDP %1</translation>
+    </message>
+    <message>
+        <location filename="../net/p2pmanager.cpp"/>
+        <source>Your router changes the UDP port %1 to %2 : the other pilots are informed</source>
+        <translation>Su router cambia el puerto UDP %1 por %2 : se informa a los demás pilotos</translation>
+    </message>
+    <message>
+        <location filename="../net/p2pmanager.cpp"/>
+        <source>Your router uses another UDP port for each pilot (symmetric NAT) : enable IPv6 or UPnP on it if some pilots stay unreachable</source>
+        <translation>Su router usa un puerto UDP distinto para cada piloto (NAT simétrico) : active en él IPv6 o UPnP si no se puede contactar con algunos pilotos</translation>
+    </message>
+    <message>
+        <location filename="../net/p2pmanager.cpp"/>
+        <source>Public UDP port unknown : no answer from the STUN servers</source>
+        <translation>Puerto UDP público desconocido : los servidores STUN no responden</translation>
+    </message>
+    <message>
+        <location filename="../net/p2pmanager.cpp"/>
+        <source>Public UDP port : %1</source>
+        <translation>Puerto UDP público : %1</translation>
+    </message>
+    <message>
         <location filename="../net/p2pmanager.cpp" line="225"/>
         <source>No IGD UPNP Device found on the network !</source>
         <translation>¡No se ha encontrado ningún dispositivo IGD UPNP en la red!</translation>

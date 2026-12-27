@@ -81,7 +81,6 @@ CPeer::CPeer(UDPServer* pUDPServer,
         m_internalIP = *pInternalIP;
     }
     m_port = pPort;
-    m_replyPort = pPort;
     peers().append(this);
     m_local = pLocal;
     // addresses probed in turn until the peer answers (contract p2p-peer.md)
@@ -133,6 +132,40 @@ bool CPeer::isCandidate(const QHostAddress& pAddress) const
 }
 
 ///
+/// \brief CPeer::announcedPort
+/// \param pAddress one of the peer addresses
+/// \return
+///
+quint16 CPeer::announcedPort(const QHostAddress& pAddress) const
+{
+    // the router changes the port for IPv4 only, and not between two players of the same LAN
+    if ((m_extPort != 0) && !m_local && !m_externalIP.isNull() && m_externalIP.isEqual(pAddress)) return m_extPort;
+    return m_port;
+}
+
+///
+/// \brief CPeer::replyPort
+/// \param pAddress one of the peer addresses
+/// \return
+///
+quint16 CPeer::replyPort(const QHostAddress& pAddress) const
+{
+    return m_learntPorts.value(normalized(pAddress), announcedPort(pAddress));
+}
+
+///
+/// \brief CPeer::setExtPort
+/// \param pPort public UDP port, 0 if unknown
+///
+void CPeer::setExtPort(quint16 pPort)
+{
+    if (pPort == m_extPort) return;
+    m_extPort = pPort;
+    // once online, a port learnt from the datagrams stays in use : it works, and it follows the next datagram
+    if (!m_onLine) m_learntPorts.clear();
+}
+
+///
 /// \brief CPeer::isPortOfAnotherPeer
 /// \param pAddress
 /// \param pPort
@@ -142,7 +175,7 @@ bool CPeer::isPortOfAnotherPeer(const QHostAddress& pAddress, quint16 pPort) con
 {
     for (const CPeer* Peer : std::as_const(peers()))
     {
-        if ((Peer != this) && ((Peer->m_port == pPort) || (Peer->m_replyPort == pPort))
+        if ((Peer != this) && ((Peer->announcedPort(pAddress) == pPort) || (Peer->replyPort(pAddress) == pPort))
             && Peer->isCandidate(pAddress)) return true;
     }
     return false;
@@ -502,7 +535,7 @@ PeerConnexionState CPeer::GetConnexionState ()
 {
     PeerConnexionState State;
     State.IP = m_EP;
-    State.Port = m_replyPort;
+    State.Port = ((m_PeerMode == UDP) && !m_EP.isNull()) ? replyPort(m_EP) : m_port;
     State.Ping = m_latence.count();
     State.RcvCnt = m_counter_In;
     State.SndCnt = m_counter_Out;
