@@ -742,8 +742,8 @@
     </message>
     <message>
         <location filename="../gui/dialogp2p.ui" line="349"/>
-        <source>FFS2Play looks for a new version when it starts. Beta versions come first, but may be less stable.</source>
-        <translation>FFS2Play busca una nueva versión al iniciarse. Las versiones beta llegan antes, pero pueden ser menos estables.</translation>
+        <source>Checked at each start. Beta versions may be less stable.</source>
+        <translation>Se comprueba al iniciar. Las betas pueden ser menos estables.</translation>
     </message>
     <message>
         <location filename="../gui/dialogp2p.ui"/>

@@ -377,7 +377,7 @@
       <item>
        <widget class="QLabel" name="label_10">
         <property name="text">
-         <string>FFS2Play looks for a new version when it starts. Beta versions come first, but may be less stable.</string>
+         <string>Checked at each start. Beta versions may be less stable.</string>
         </property>
         <property name="wordWrap">
          <bool>true</bool>
