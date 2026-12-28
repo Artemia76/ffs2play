@@ -190,7 +190,7 @@ void XPAIParser::DBFileUpdate(const QString &pKey, const QString &pPath)
                             }
                             else //Update Record
                             {
-                                query.prepare("UPDATE Aircrafts SET checksum = :checksum, Editor = :Editor, Type = :Type, Model = :Model, AirLine = :AirLine, Path = :Path, Category = :Category, NbEngine = :NbEngine, EngineType = :EngineType, CGHeight = :CHeight, Pitch = :Pitch WHERE (Title = :Title) and (Sim = :Sim)");
+                                query.prepare("UPDATE Aircrafts SET Editor = :Editor, Type = :Type, Model = :Model, AirLine = :AirLine, Path = :Path, Category = :Category, NbEngine = :NbEngine, EngineType = :EngineType, CGHeight = :CGHeight, Pitch = :Pitch WHERE (Title = :Title) and (checksum = :checksum) and (Sim = :Sim)");
                                 query.bindValue(":checksum", pKey);
                                 query.bindValue(":Sim",m_Table);
                                 query.bindValue(":Title", Title);
@@ -204,8 +204,8 @@ void XPAIParser::DBFileUpdate(const QString &pKey, const QString &pPath)
                                 query.bindValue(":EngineType", Engine_Type);
                                 query.bindValue(":CGHeight", Static_CG_Height);
                                 query.bindValue(":Pitch", Static_Pitch);
-                                query.exec();
-                                m_NbUpdated++;
+                                if (query.exec()) m_NbUpdated++;
+                                else m_log.log(tr("AIMapping : Error = ") + query.lastError().text(), Qt::darkYellow,LEVEL_VERBOSE);
                             }
                         }
                     }

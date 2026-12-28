@@ -128,6 +128,7 @@ qt_add_executable(ffs2play WIN32 MACOSX_BUNDLE
     disk/aibaseparser.cpp disk/aibaseparser.h
     disk/aimapping.cpp disk/aimapping.h
     disk/fgaiparser.cpp disk/fgaiparser.h
+    disk/icaotypes.cpp disk/icaotypes.h
     disk/xpaiparser.cpp disk/xpaiparser.h
     disk/xpcslparser.cpp disk/xpcslparser.h
     disk/pluginpackage.cpp disk/pluginpackage.h

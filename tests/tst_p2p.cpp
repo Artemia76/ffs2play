@@ -27,6 +27,8 @@
 #include <QUdpSocket>
 
 #include "net/p2pmanager.h"
+#include "disk/icaotypes.h"
+#include "disk/xpcslparser.h"
 
 class TestP2P : public QObject
 {
@@ -38,6 +40,11 @@ private slots:
     void peersComeAndGo();
     void publicPort();
     void learntPortOfEachAddress();
+    void cslModel_data();
+    void cslModel();
+    void icaoType_data();
+    void icaoType();
+    void cslScan();
 private:
     static QVector<PeerData> whazzup(const QStringList& pCallSigns);
 };
@@ -180,6 +187,109 @@ void TestP2P::learntPortOfEachAddress()
     QTRY_VERIFY(Peer6.hasPendingDatagrams());
     QCOMPARE(P2P.getPeerConnexionState("A").Port, quint32(Peer6.localPort()));
     P2P.init(false);
+}
+
+///
+/// Type given to the X-Plane plugin when the CSL packages do not have the one of the peer : never empty
+///
+void TestP2P::cslModel_data()
+{
+    QTest::addColumn<QString>("model");
+    QTest::addColumn<QString>("expected");
+    QTest::newRow("helicopter") << "R22" << "R22";
+    QTest::newRow("lower case") << " s76 " << "S76";
+    QTest::newRow("two characters") << "J3" << "J3";
+    QTest::newRow("empty") << "" << "C172";
+    QTest::newRow("MSFS key") << "ATCCOM.AC_MODEL_C172.0.text" << "C172";
+    QTest::newRow("name") << "Baron 58" << "C172";
+}
+
+void TestP2P::cslModel()
+{
+    QFETCH(QString, model);
+    QFETCH(QString, expected);
+    QCOMPARE(AIBaseParser::cslModel(model), expected);
+}
+
+///
+/// Category and engines found from the ICAO type, the CSL packages do not give them
+///
+void TestP2P::icaoType_data()
+{
+    QTest::addColumn<QString>("icao");
+    QTest::addColumn<QString>("category");
+    QTest::addColumn<int>("nbEngine");
+    QTest::addColumn<int>("engineType");
+    QTest::newRow("turbine helicopter") << "AS50" << "helicopter" << 1 << 3;
+    QTest::newRow("piston helicopter") << "r22" << "helicopter" << 1 << 0;
+    QTest::newRow("jet") << "A320" << "airplane" << 2 << 1;
+    QTest::newRow("four engines") << "A388" << "airplane" << 4 << 1;
+    QTest::newRow("turboprop") << "AT76" << "airplane" << 2 << 5;
+    QTest::newRow("glider") << "GLID" << "glider" << 0 << 2;
+    QTest::newRow("no class") << "SHIP" << "undefined" << 0 << 4;
+    QTest::newRow("not in the list") << "ZZZC" << "undefined" << 0 << 4;
+}
+
+void TestP2P::icaoType()
+{
+    QFETCH(QString, icao);
+    const IcaoType Type = findIcaoType(icao);
+    QTEST(Type.Category, "category");
+    QTEST(Type.NbEngine, "nbEngine");
+    QTEST(Type.EngineType, "engineType");
+}
+
+///
+/// Scan of a CSL package without X-Plane
+///
+class TestCSLParser : public XPCSLParser
+{
+public:
+    TestCSLParser() { m_Table = "XPLANE_CSL"; }
+    using AIBaseParser::startScanSimObject;
+    using AIBaseParser::addPath;
+    using AIBaseParser::delPath;
+    using AIBaseParser::getPathList;
+    using AIBaseParser::getCategoryList;
+    using AIBaseParser::getATCModelList;
+    using AIBaseParser::getEngineTypeList;
+    using AIBaseParser::getNbEngineList;
+    using AIBaseParser::getAITitleDispo;
+    void addOtherSimulator()
+    {
+        QSqlQuery query(m_DB);
+        QVERIFY(query.exec("DELETE FROM Aircrafts"));
+        QVERIFY(query.exec("INSERT INTO Aircrafts (checksum, Sim, Title, Model, Category, NbEngine, EngineType) "
+                           "VALUES ('x', 'FLIGHTGEAR', 'Other', 'OTHER', 'airliner', 8, 6)"));
+    }
+};
+
+void TestP2P::cslScan()
+{
+    QTemporaryDir Folder;
+    QVERIFY(Folder.isValid());
+    QFile File(Folder.filePath("xsb_aircraft.txt"));
+    QVERIFY(File.open(QIODevice::WriteOnly | QIODevice::Text));
+    // AS50 twice : the second one updates the first one
+    File.write("EXPORT_NAME TEST\nICAO AS50\nICAO AS50\nICAO A320\nAIRLINE A320 AFR\nICAO GLID\n");
+    File.close();
+
+    TestCSLParser Parser;
+    Parser.addOtherSimulator();
+    for (const QString& Path : Parser.getPathList()) Parser.delPath(Path);
+    QVERIFY(Parser.addPath(Folder.path()));
+    QSignalSpy Finished(&Parser, SIGNAL(fireScanFinished(int,int,int)));
+    Parser.startScanSimObject();
+    QTRY_COMPARE_WITH_TIMEOUT(Finished.count(), 1, 10000);
+    QCOMPARE(Finished.first(), (QList<QVariant>{ 4, 1, 0 }));
+
+    QCOMPARE(Parser.getCategoryList(), (QStringList{ "airplane", "glider", "helicopter" }));
+    QCOMPARE(Parser.getATCModelList(), (QStringList{ "A320", "AS50", "GLID" }));
+    QCOMPARE(Parser.getNbEngineList(), (QStringList{ "0", "1", "2" }));
+    QCOMPARE(Parser.getEngineTypeList(), (QStringList{ "Jet", "None", "RotorTurbine" }));
+    QCOMPARE(Parser.getAITitleDispo("helicopter"), (QStringList{ "AS50:AS50:0" }));
+    QCOMPARE(Parser.getAITitleDispo("*", "*", "*", "*", "RotorTurbine", "1"), (QStringList{ "AS50:AS50:0" }));
+    Parser.delPath(Folder.path());
 }
 
 QTEST_GUILESS_MAIN(TestP2P)
