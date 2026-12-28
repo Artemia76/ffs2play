@@ -419,6 +419,20 @@ bool AIBaseParser::getAircraftInfo(const QString& pTitle, QString& pModel, QStri
 }
 
 ///
+/// \brief AIBaseParser::cslModel
+/// ICAO type given to the X-Plane plugin when no CSL model has the type of the peer : XPMP2 then takes the
+/// closest one (another helicopter for a helicopter). Without any type, it would take a random aircraft.
+/// \param pModel model sent by the peer, not always an ICAO type (MSFS)
+/// \return
+///
+QString AIBaseParser::cslModel(const QString& pModel)
+{
+    static const QRegularExpression IcaoType("^[A-Z][A-Z0-9]{1,3}$");
+    const QString Model = pModel.trimmed().toUpper();
+    return IcaoType.match(Model).hasMatch() ? Model : QString("C172");
+}
+
+///
 /// \brief AIBaseParser::SolveTitle
 /// \return
 ///
@@ -450,6 +464,8 @@ AIResol AIBaseParser::SolveTitle(const QString& pTitle, const QString& pModel, c
             break;
         case SimConnector::SIM_VERSION::XPLANE_CSL:
             Resol.setTitle("C172:C172:0");
+            // Replaced below if the title or the type is found
+            Resol.setModel(cslModel(pModel));
             Resol.setCgHeight(0.0);
             Resol.setPitch(0.0);
             break;

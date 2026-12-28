@@ -27,6 +27,7 @@
 #include <QUdpSocket>
 
 #include "net/p2pmanager.h"
+#include "disk/aibaseparser.h"
 
 class TestP2P : public QObject
 {
@@ -38,6 +39,8 @@ private slots:
     void peersComeAndGo();
     void publicPort();
     void learntPortOfEachAddress();
+    void cslModel_data();
+    void cslModel();
 private:
     static QVector<PeerData> whazzup(const QStringList& pCallSigns);
 };
@@ -180,6 +183,28 @@ void TestP2P::learntPortOfEachAddress()
     QTRY_VERIFY(Peer6.hasPendingDatagrams());
     QCOMPARE(P2P.getPeerConnexionState("A").Port, quint32(Peer6.localPort()));
     P2P.init(false);
+}
+
+///
+/// Type given to the X-Plane plugin when the CSL packages do not have the one of the peer : never empty
+///
+void TestP2P::cslModel_data()
+{
+    QTest::addColumn<QString>("model");
+    QTest::addColumn<QString>("expected");
+    QTest::newRow("helicopter") << "R22" << "R22";
+    QTest::newRow("lower case") << " s76 " << "S76";
+    QTest::newRow("two characters") << "J3" << "J3";
+    QTest::newRow("empty") << "" << "C172";
+    QTest::newRow("MSFS key") << "ATCCOM.AC_MODEL_C172.0.text" << "C172";
+    QTest::newRow("name") << "Baron 58" << "C172";
+}
+
+void TestP2P::cslModel()
+{
+    QFETCH(QString, model);
+    QFETCH(QString, expected);
+    QCOMPARE(AIBaseParser::cslModel(model), expected);
 }
 
 QTEST_GUILESS_MAIN(TestP2P)

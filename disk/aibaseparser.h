@@ -48,6 +48,7 @@ class AIBaseParser : public QObject
 public:
     explicit                AIBaseParser(QObject *parent = nullptr);
     virtual                 ~AIBaseParser();
+static  QString             cslModel(const QString& pModel);
 
 protected:
     bool                    m_Initialized;
