@@ -762,25 +762,34 @@ void AIBaseParser::delRule(const QString &pRemoteTitle)
 }
 
 ///
-/// \brief AIBaseParser::getCategoryList
-/// \return
+/// \brief AIBaseParser::getDistinctValues
+/// \param pColumn column of the Aircrafts table
+/// \return its values for the current simulator, without the empty ones
 ///
-QStringList AIBaseParser::getCategoryList()
+QStringList AIBaseParser::getDistinctValues(const QString& pColumn)
 {
     QStringList List;
     if (m_Initialized)
     {
         QSqlQuery query(m_DB);
-        query.prepare("SELECT Distinct Category FROM Aircrafts order by Category");
+        query.prepare(QString("SELECT DISTINCT %1 FROM Aircrafts WHERE (Sim = :Sim) AND (%1 IS NOT NULL) AND (%1 <> '') "
+                              "ORDER BY %1").arg(pColumn));
+        query.bindValue(":Sim",m_Table);
         if (query.exec())
         {
-            while (query.next())
-            {
-                List.append(query.value(0).toString());
-            }
+            while (query.next()) List.append(query.value(0).toString());
         }
     }
     return List;
+}
+
+///
+/// \brief AIBaseParser::getCategoryList
+/// \return
+///
+QStringList AIBaseParser::getCategoryList()
+{
+    return getDistinctValues("Category");
 }
 
 ///
@@ -789,20 +798,7 @@ QStringList AIBaseParser::getCategoryList()
 ///
 QStringList AIBaseParser::getEditorList()
 {
-    QStringList List;
-    if (m_Initialized)
-    {
-        QSqlQuery query(m_DB);
-        query.prepare("SELECT Distinct Editor FROM Aircrafts order by Editor");
-        if (query.exec())
-        {
-            while (query.next())
-            {
-                List.append(query.value(0).toString());
-            }
-        }
-    }
-    return List;
+    return getDistinctValues("Editor");
 }
 
 ///
@@ -811,20 +807,7 @@ QStringList AIBaseParser::getEditorList()
 ///
 QStringList AIBaseParser::getATCTypeList()
 {
-    QStringList List;
-    if (m_Initialized)
-    {
-        QSqlQuery query(m_DB);
-        query.prepare("SELECT Distinct Type FROM Aircrafts order by Type");
-        if (query.exec())
-        {
-            while (query.next())
-            {
-                List.append(query.value(0).toString());
-            }
-        }
-    }
-    return List;
+    return getDistinctValues("Type");
 }
 
 ///
@@ -833,20 +816,7 @@ QStringList AIBaseParser::getATCTypeList()
 ///
 QStringList AIBaseParser::getATCModelList()
 {
-    QStringList List;
-    if (m_Initialized)
-    {
-        QSqlQuery query(m_DB);
-        query.prepare("SELECT Distinct Model FROM Aircrafts order by Model");
-        if (query.exec())
-        {
-            while (query.next())
-            {
-                List.append(query.value(0).toString());
-            }
-        }
-    }
-    return List;
+    return getDistinctValues("Model");
 }
 
 ///
@@ -858,55 +828,50 @@ QStringList AIBaseParser::getEngineTypeList()
     QStringList List;
     if (m_Initialized)
     {
-        QSqlQuery query(m_DB);
-        query.prepare("SELECT Distinct EngineType FROM Aircrafts order by EngineType");
-        if (query.exec())
+        for (const QString& Value : getDistinctValues("EngineType"))
         {
-            while (query.next())
+            QString EngineType;
+            switch (Value.toInt())
             {
-                QString EngineType;
-                switch (query.value(0).toInt())
+                case 0:
                 {
-                    case 0:
-                    {
-                        EngineType = "Piston";
-                        break;
-                    }
-                    case 1:
-                    {
-                        EngineType = "Jet";
-                        break;
-                    }
-                    case 2:
-                    {
-                        EngineType = "None";
-                        break;
-                    }
-                    case 3:
-                    {
-                        EngineType = "RotorTurbine";
-                        break;
-                    }
-                    case 4:
-                    {
-                        EngineType = "Undefined";
-                        break;
-                    }
-                    case 5:
-                    {
-                        EngineType = "TurboProp";
-                        break;
-                    }
-                    case 6:
-                    {
-                        EngineType = "Elec";
-                        break;
-                    }
-                    default:
-                        EngineType = "Undefined";
+                    EngineType = "Piston";
+                    break;
                 }
-                List.append(EngineType);
+                case 1:
+                {
+                    EngineType = "Jet";
+                    break;
+                }
+                case 2:
+                {
+                    EngineType = "None";
+                    break;
+                }
+                case 3:
+                {
+                    EngineType = "RotorTurbine";
+                    break;
+                }
+                case 4:
+                {
+                    EngineType = "Undefined";
+                    break;
+                }
+                case 5:
+                {
+                    EngineType = "TurboProp";
+                    break;
+                }
+                case 6:
+                {
+                    EngineType = "Elec";
+                    break;
+                }
+                default:
+                    EngineType = "Undefined";
             }
+            List.append(EngineType);
         }
     }
     return List;
@@ -918,20 +883,7 @@ QStringList AIBaseParser::getEngineTypeList()
 ///
 QStringList AIBaseParser::getNbEngineList()
 {
-    QStringList List;
-    if (m_Initialized)
-    {
-        QSqlQuery query(m_DB);
-        query.prepare("SELECT Distinct NbEngine FROM Aircrafts order by NbEngine");
-        if (query.exec())
-        {
-            while (query.next())
-            {
-                List.append(query.value(0).toString());
-            }
-        }
-    }
-    return List;
+    return getDistinctValues("NbEngine");
 }
 
 ///

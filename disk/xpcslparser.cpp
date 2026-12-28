@@ -1,4 +1,5 @@
 #include "xpcslparser.h"
+#include "disk/icaotypes.h"
 #include "tools/simple_file_parser.h"
 
 XPCSLParser::XPCSLParser(QObject *parent) : AIBaseParser(parent)
@@ -137,8 +138,11 @@ void XPCSLParser::DBFileUpdate(const QString &pKey, const QString &pPath)
                 Title = csl.ICAO + ":" + csl.AirLine + ":" + QString::number(csl.Livery);
                 Editor = Content.Export_Name;
                 //Atc_type = s.value("properties","acf/_manufacturer").toString();
-                //Category =  s.value("General","Category").toString();
-                //Engine_Type =  s.value("GeneralEngineData","engine_type").toInt();
+                // The CSL packages only give the ICAO type
+                const IcaoType Icao = findIcaoType(csl.ICAO);
+                Category = Icao.Category;
+                Engine_Type = Icao.EngineType;
+                const int nb_moteur = Icao.NbEngine;
                 Static_CG_Height =  csl.Offset;
                 Static_Pitch =  0.0;
 #if FFS_DEBUG
@@ -152,7 +156,6 @@ void XPCSLParser::DBFileUpdate(const QString &pKey, const QString &pPath)
                 m_log.log("AIMapping : CG Height = " +  QString::number(Static_CG_Height), Qt::darkYellow,LEVEL_VERBOSE);
                 m_log.log("AIMapping : Pitch = " +  QString::number(Static_Pitch), Qt::darkYellow,LEVEL_VERBOSE);
 #endif
-                int nb_moteur = 0;
                 int nb_title = 0;
 #if FFS_DEBUG
                 m_log.log("AIMapping : livery found Title = " + Title,Qt::darkYellow,LEVEL_VERBOSE);
@@ -168,7 +171,7 @@ void XPCSLParser::DBFileUpdate(const QString &pKey, const QString &pPath)
                     if (!query.next())
                     {
                         query.prepare("INSERT INTO Aircrafts (checksum, Sim, Title, Editor, Type, Model, AirLine, Path, Category, NbEngine, EngineType, CGHeight, Pitch)"
-                                      "VALUES (:checksum, :Sim, :Title, :Editor, :Type, :Model, :AirLine, :Path, :Category, :NBEngine, :EngineType, :CGHeight, :Pitch)");
+                                      "VALUES (:checksum, :Sim, :Title, :Editor, :Type, :Model, :AirLine, :Path, :Category, :NbEngine, :EngineType, :CGHeight, :Pitch)");
                         query.bindValue(":checksum", pKey);
                         query.bindValue(":Sim",m_Table);
                         query.bindValue(":Title", Title);
@@ -178,7 +181,7 @@ void XPCSLParser::DBFileUpdate(const QString &pKey, const QString &pPath)
                         query.bindValue(":AirLine", Atc_Airline);
                         query.bindValue(":Path", Path);
                         query.bindValue(":Category", Category);
-                        query.bindValue(":NBEngine", nb_moteur);
+                        query.bindValue(":NbEngine", nb_moteur);
                         query.bindValue(":EngineType", Engine_Type);
                         query.bindValue(":CGHeight", Static_CG_Height);
                         query.bindValue(":Pitch", Static_Pitch);
@@ -187,7 +190,7 @@ void XPCSLParser::DBFileUpdate(const QString &pKey, const QString &pPath)
                     }
                     else //Update Record
                     {
-                        query.prepare("UPDATE Aircrafts SET checksum = :checksum, Editor = :Editor, Type = :Type, Model = :Model, AirLine = :AirLine, Path = :Path, Category = :Category, NbEngine = :NbEngine, EngineType = :EngineType, CGHeight = :CHeight, Pitch = :Pitch WHERE (Title = :Title) and (Sim = :Sim)");
+                        query.prepare("UPDATE Aircrafts SET Editor = :Editor, Type = :Type, Model = :Model, AirLine = :AirLine, Path = :Path, Category = :Category, NbEngine = :NbEngine, EngineType = :EngineType, CGHeight = :CGHeight, Pitch = :Pitch WHERE (Title = :Title) and (checksum = :checksum) and (Sim = :Sim)");
                         query.bindValue(":checksum", pKey);
                         query.bindValue(":Sim",m_Table);
                         query.bindValue(":Title", Title);
@@ -197,12 +200,12 @@ void XPCSLParser::DBFileUpdate(const QString &pKey, const QString &pPath)
                         query.bindValue(":AirLine", Atc_Airline);
                         query.bindValue(":Path", Path);
                         query.bindValue(":Category", Category);
-                        query.bindValue(":NBEngine", nb_moteur);
+                        query.bindValue(":NbEngine", nb_moteur);
                         query.bindValue(":EngineType", Engine_Type);
                         query.bindValue(":CGHeight", Static_CG_Height);
                         query.bindValue(":Pitch", Static_Pitch);
-                        query.exec();
-                        m_NbUpdated++;
+                        if (query.exec()) m_NbUpdated++;
+                        else m_log.log(tr("AIMapping : Error = ") + query.lastError().text(), Qt::darkYellow,LEVEL_VERBOSE);
                     }
                 }
             }

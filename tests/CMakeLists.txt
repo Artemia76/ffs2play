@@ -41,6 +41,8 @@ qt_add_executable(tst_p2p
     ${PROJECT_SOURCE_DIR}/disk/aibaseparser.cpp ${PROJECT_SOURCE_DIR}/disk/aibaseparser.h
     ${PROJECT_SOURCE_DIR}/disk/aimapping.cpp ${PROJECT_SOURCE_DIR}/disk/aimapping.h
     ${PROJECT_SOURCE_DIR}/disk/fgaiparser.cpp ${PROJECT_SOURCE_DIR}/disk/fgaiparser.h
+    ${PROJECT_SOURCE_DIR}/disk/icaotypes.cpp ${PROJECT_SOURCE_DIR}/disk/icaotypes.h
+    ${PROJECT_SOURCE_DIR}/ressources.qrc
     ${PROJECT_SOURCE_DIR}/disk/xpaiparser.cpp ${PROJECT_SOURCE_DIR}/disk/xpaiparser.h
     ${PROJECT_SOURCE_DIR}/disk/xpcslparser.cpp ${PROJECT_SOURCE_DIR}/disk/xpcslparser.h
     ${PROJECT_SOURCE_DIR}/net/p2pmanager.cpp ${PROJECT_SOURCE_DIR}/net/p2pmanager.h

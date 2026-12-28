@@ -37,7 +37,7 @@
 #include "tools/clogger.h"
 #include "sim/simbasemanager.h"
 
-#define AIDB_AIRCRAFTS_VERSION 4
+#define AIDB_AIRCRAFTS_VERSION 5
 #define AIDB_SIMPATHS_VERSION 1
 #define AIDB_REPLACEMENT_VERSION 1
 
@@ -90,6 +90,7 @@ virtual void                startScanSimObject();
     QMap<QString,QString>   getRulesList();
     void                    addRule(const QString& pRemoteTitle, const QString& pLocalTitle);
     void                    delRule(const QString& pRemoteTitle);
+    QStringList             getDistinctValues(const QString& pColumn);
     QStringList             getCategoryList();
     QStringList             getEditorList();
     QStringList             getATCTypeList();
