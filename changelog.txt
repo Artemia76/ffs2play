@@ -1,5 +1,9 @@
 ChangeLog:
 
+2.8.3 : Encrypted connection to the portal
+        Profiles : https://ffs2play.fr is filled in for the new profiles, their login and flight data are encrypted
+        Profiles : the existing ones keep their address and still work ; replace http:// by https:// to encrypt them
+
 2.8.2 : X-Plane : helicopters and mapping
         X-Plane : a peer whose type is not in the CSL packages is displayed with the closest type (a helicopter for a
               Robinson R22), and no longer with a random aircraft
