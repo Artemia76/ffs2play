@@ -109,7 +109,7 @@ void DialogProfils::on_btnAdd_pressed()
     QListWidgetItem* item = new QListWidgetItem("Profil");
     ui->listWidget->insertItem(Row+1,item);
     ui->listWidget->setCurrentRow(Row+1);
-    ui->lineEdit_URL->setText("http://ffs2play.fr");
+    ui->lineEdit_URL->setText("https://ffs2play.fr");
 }
 
 ///
